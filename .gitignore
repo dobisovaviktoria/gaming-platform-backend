@@ -9,7 +9,6 @@ lerna-debug.log*
 
 .idea/
 
-infrastructure
 target
 .mvn/wrapper
 
