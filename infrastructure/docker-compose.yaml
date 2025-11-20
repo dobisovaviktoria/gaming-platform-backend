@@ -43,7 +43,8 @@ services:
       KC_DB_PASSWORD: 'password'
       KC_IMPORT: /opt/keycloak/data/import/bandit-games-realm.json
     volumes:
-      - ./keycloak-realm:/opt/keycloak/data/import
+      - ./infrastructure/keycloak-realm:/opt/keycloak/data/export
+      - ./infrastructure/keycloak-realm:/opt/keycloak/data/import
     command: [ "start-dev", "--import-realm" ]
     ports:
       - "8181:8080"
