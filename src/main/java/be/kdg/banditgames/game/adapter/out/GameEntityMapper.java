@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class GameEntityMapper {
     
     public Game toDomain(GameEntity entity) {
-        return new Game(
+        return Game.crateGame(
             new GameId(entity.getId()),
             entity.getMaxPlayers(),
             entity.getDescription(),

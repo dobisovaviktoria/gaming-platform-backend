@@ -6,11 +6,15 @@ public class Game {
     private final String description;
     private final boolean isAvailable;
     
-    public Game(GameId id, int maxPlayers, String description, boolean isAvailable) {
+    private Game(GameId id, int maxPlayers, String description, boolean isAvailable) {
         this.id = id;
         this.maxPlayers = maxPlayers;
         this.description = description;
         this.isAvailable = isAvailable;
+    }
+
+    public static Game crateGame(GameId id, int maxPlayers, String description, boolean isAvailable){
+        return new Game(id, maxPlayers, description, isAvailable);
     }
     
     // Getters

@@ -19,7 +19,7 @@ public class Player {
     private final List<GameId> favoriteGames;
     
     // Private constructor for domain internal use
-    public Player(PlayerId id, Username username, Email email, LocalDateTime createdAt, List<GameId> favoriteGames) {
+    private Player(PlayerId id, Username username, Email email, LocalDateTime createdAt, List<GameId> favoriteGames) {
         this.id = Objects.requireNonNull(id, "Player ID cannot be null");
         this.username = Objects.requireNonNull(username, "Username cannot be null");
         this.email = Objects.requireNonNull(email, "Email cannot be null");
@@ -36,6 +36,10 @@ public class Player {
             LocalDateTime.now(),
             new ArrayList<>()
         );
+    }
+
+    public static Player fetchedPlayer(PlayerId id, Username username, Email email,  LocalDateTime createdAt,  List<GameId> favoriteGames) {
+        return new Player(id,  username, email, createdAt, favoriteGames);
     }
     
     // Domain methods

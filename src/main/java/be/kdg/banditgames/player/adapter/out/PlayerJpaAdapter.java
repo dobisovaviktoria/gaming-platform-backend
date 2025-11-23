@@ -33,7 +33,7 @@ public class PlayerJpaAdapter implements PlayerRepositoryPort {
     @Override
     public Player save(Player player, String authId) {
         PlayerEntity entity = playerEntityMapper.toEntity(player);
-        entity.setAuthId(authId); // Map the Keycloak ID to authjId
+        entity.setAuthId(authId); // Map the Keycloak ID to authId
         return playerEntityMapper.toDomain(playerRepository.save(entity));
     }
 }

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 public class PlayerEntityMapper {
     
     public Player toDomain(PlayerEntity entity) {
-        return new Player(
+        return Player.fetchedPlayer(
             new PlayerId(entity.getId()),
             new Username(entity.getUsername()),
             new Email(entity.getEmail()),
