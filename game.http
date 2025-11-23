@@ -1,0 +1,18 @@
+### Get Keycloak Token
+# @name getToken
+POST http://localhost:8181/realms/bandit-games-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id=banditgames-platform
+&username=wajhudin
+&password=123456
+
+> {%
+    client.global.set("auth_token", response.body.access_token);
+%}
+
+### Get Available Games
+# @name getAvailableGames
+GET http://localhost:8080/api/games
+Authorization: Bearer {{auth_token}}
