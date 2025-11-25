@@ -1,0 +1,109 @@
+### Login as wajhudin to get a token
+# @name loginWajhudin
+POST http://localhost:8181/realms/bandit-games-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id=banditgames-platform
+&username=wajhudin
+&password=123456
+&scope=openid
+
+> {%
+    client.global.set("wajhudin_token", response.body.access_token);
+    client.log("Wajhudin token set.");
+%}
+
+### Login as messi to get a token and player ID
+# @name loginMessi
+POST http://localhost:8181/realms/bandit-games-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id=banditgames-platform
+&username=messi
+&password=123456
+&scope=openid
+
+> {%
+    client.global.set("messi_token", response.body.access_token);
+    client.log("Messi token set.");
+%}
+
+### Get Messi's player ID
+# @name getMessiId
+GET http://localhost:8080/api/players/current
+Authorization: Bearer {{messi_token}}
+
+> {%
+    client.global.set("messi_id", response.body.playerId);
+    client.log("Messi player ID: " + response.body.playerId);
+%}
+
+### Wajhudin sends a friend request to Messi
+# @name sendFriendRequest
+# @depends_on getMessiId
+POST http://localhost:8080/api/players/{{messi_id}}/friends
+Authorization: Bearer {{wajhudin_token}}
+
+> {%
+    client.global.set("friendship_id", response.body.friendshipId);
+    client.log("Friendship ID: " + response.body.friendshipId);
+%}
+
+### Messi accepts the friend request from Wajhudin
+# @name acceptFriendRequest
+# @depends_on sendFriendRequest
+POST http://localhost:8080/api/players/friends/c13a2fe2-bea6-4364-95cf-3b1f30b063cf/accept
+Authorization: Bearer {{messi_token}}
+
+
+###
+# --- John Rejection Scenario ---
+###
+
+### Login as john to get a token
+# @name loginJohn
+POST http://localhost:8181/realms/bandit-games-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id=banditgames-platform
+&username=wajhudin
+&password=123456
+&scope=openid
+
+> {%
+    client.global.set("john_token", response.body.access_token);
+    client.log("John token set.");
+%}
+
+### Get John's player ID
+# @name getJohnId
+# @depends_on loginJohn
+GET http://localhost:8080/api/players/current
+Authorization: Bearer {{john_token}}
+
+> {%
+    client.global.set("john_id", response.body.playerId);
+    client.log("John player ID: " + response.body.playerId);
+%}
+
+
+### Wajhudin sends a friend request to John
+# @name sendFriendRequestToJohn
+# @depends_on getJohnId
+# @depends_on loginWajhudin
+POST http://localhost:8080/api/players/{{john_id}}/friends
+Authorization: Bearer {{wajhudin_token}}
+
+> {%
+    client.global.set("friendship_id_john", response.body.friendshipId);
+    client.log("Friendship ID for John: " + response.body.friendshipId);
+%}
+
+### John rejects the friend request from Wajhudin
+# @name rejectFriendRequestFromWajhudin
+# @depends_on sendFriendRequestToJohn
+POST http://localhost:8080/api/players/friends/cefa9e8d-3902-4a4c-9089-4cdd6e0f9586/accept
+Authorization: Bearer {{john_token}}
