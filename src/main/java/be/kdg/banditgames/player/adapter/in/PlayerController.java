@@ -64,10 +64,12 @@ public class PlayerController {
     public ResponseEntity<List<PlayerSearchResponse>> getAllPlayersList(Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         String keycloakId = jwt.getClaimAsString("sub");
+        String email = jwt.getClaimAsString("email");
+        String username = jwt.getClaimAsString("name");
 
         // 1. Get Current User
         Player currentPlayer = playerQueryService.getCurrentPlayer(
-                new GetCurrentUserQuery(keycloakId, "", "")
+                new GetCurrentUserQuery(keycloakId, email, username)
         );
 
         // 2. Get All Players
@@ -119,9 +121,11 @@ public class PlayerController {
     public ResponseEntity<List<PlayerBasicInfoResponse>> getFriendsList(Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         String keycloakId = jwt.getClaimAsString("sub");
+        String email = jwt.getClaimAsString("email");
+        String username = jwt.getClaimAsString("name");
 
         Player currentPlayer = playerQueryService.getCurrentPlayer(
-                new GetCurrentUserQuery(keycloakId, "", "")
+                new GetCurrentUserQuery(keycloakId, email, username)
         );
 
         List<Player> friends = playerQueryService.getPlayerFriends(
@@ -145,9 +149,11 @@ public class PlayerController {
 
         Jwt jwt = (Jwt) authentication.getPrincipal();
         String keycloakId = jwt.getClaimAsString("sub");
+        String email = jwt.getClaimAsString("email");
+        String username = jwt.getClaimAsString("name");
 
         Player currentPlayer = playerQueryService.getCurrentPlayer(
-                new GetCurrentUserQuery(keycloakId, "", "")
+                new GetCurrentUserQuery(keycloakId, email, username)
         );
 
         Friendship friendship = playerCommandService.sendFriendRequest(
@@ -164,10 +170,12 @@ public class PlayerController {
     public ResponseEntity<List<FriendRequestResponse>> getPendingRequests(Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         String keycloakId = jwt.getClaimAsString("sub");
+        String email = jwt.getClaimAsString("email");
+        String username = jwt.getClaimAsString("name");
 
         // 1. Get Current User ID
         Player currentPlayer = playerQueryService.getCurrentPlayer(
-                new GetCurrentUserQuery(keycloakId, "", "")
+                new GetCurrentUserQuery(keycloakId, email, username)
         );
 
         // 2. Get the list of PENDING friendships
@@ -200,9 +208,11 @@ public class PlayerController {
 
         Jwt jwt = (Jwt) authentication.getPrincipal();
         String keycloakId = jwt.getClaimAsString("sub");
+        String email = jwt.getClaimAsString("email");
+        String username = jwt.getClaimAsString("name");
 
         Player currentPlayer = playerQueryService.getCurrentPlayer(
-                new GetCurrentUserQuery(keycloakId, "", "")
+                new GetCurrentUserQuery(keycloakId, email, username)
         );
 
         Friendship friendship = playerCommandService.acceptFriendRequest(
@@ -222,9 +232,11 @@ public class PlayerController {
 
         Jwt jwt = (Jwt) authentication.getPrincipal();
         String keycloakId = jwt.getClaimAsString("sub");
+        String email = jwt.getClaimAsString("email");
+        String username = jwt.getClaimAsString("name");
 
         Player currentPlayer = playerQueryService.getCurrentPlayer(
-                new GetCurrentUserQuery(keycloakId, "", "")
+                new GetCurrentUserQuery(keycloakId, email, username)
         );
 
         Friendship friendship = playerCommandService.rejectFriendRequest(
@@ -244,9 +256,11 @@ public class PlayerController {
 
         Jwt jwt = (Jwt) authentication.getPrincipal();
         String keycloakId = jwt.getClaimAsString("sub");
+        String email = jwt.getClaimAsString("email");
+        String username = jwt.getClaimAsString("name");
 
         Player currentPlayer = playerQueryService.getCurrentPlayer(
-                new GetCurrentUserQuery(keycloakId, "", "")
+                new GetCurrentUserQuery(keycloakId, email, username)
         );
 
         Friendship friendship = playerCommandService.blockPlayer(
