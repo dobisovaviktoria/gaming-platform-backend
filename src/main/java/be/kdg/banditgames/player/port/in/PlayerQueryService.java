@@ -3,6 +3,7 @@ package be.kdg.banditgames.player.port.in;
 import be.kdg.banditgames.player.domain.model.Friendship;
 import be.kdg.banditgames.player.domain.model.Player;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
+import be.kdg.banditgames.player.domain.valueobject.PlayerWithStatus;
 import be.kdg.banditgames.player.port.in.query.GetPlayerFriendsQuery;
 import be.kdg.banditgames.player.port.in.query.GetCurrentUserQuery;
 
@@ -15,4 +16,5 @@ public interface PlayerQueryService {
     List<Player> getAllPlayers();
     List<Friendship> getPendingFriendRequests(PlayerId playerId);
     Player getPlayerProfile(PlayerId playerId);
+    List<PlayerWithStatus> getAllPlayersWithStatus(PlayerId observerId);
 }
