@@ -1,4 +1,4 @@
-package be.kdg.banditgames.player.domain;
+package be.kdg.banditgames.player.domain.exceptions;
 
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 
