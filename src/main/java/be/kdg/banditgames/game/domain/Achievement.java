@@ -1,15 +1,18 @@
 package be.kdg.banditgames.game.domain;
 
+import be.kdg.banditgames.game.domain.valueObject.AchievementCriteria;
+import be.kdg.banditgames.game.domain.valueObject.PlayerGameStats;
+
 import java.util.UUID;
 
 public class Achievement {
-    private UUID achievementId;
-    private String gameId;
-    private String name;
-    private String description;
-    private String criteria;
+    private final UUID achievementId;
+    private final String gameId;
+    private final String name;
+    private final String description;
+    private final AchievementCriteria criteria;
 
-    private Achievement(UUID id, String gameId, String name, String description, String criteria) {
+    private Achievement(UUID id, String gameId, String name, String description, AchievementCriteria criteria) {
         if (id == null) {
             this.achievementId = UUID.randomUUID();
         } else {
@@ -21,8 +24,13 @@ public class Achievement {
         this.criteria = criteria;
     }
 
-    public static Achievement create(UUID id, String gameId, String name, String description, String criteria){
+    public static Achievement create(UUID id, String gameId, String name, String description, String criteriaJson) {
+        AchievementCriteria criteria = AchievementCriteria.fromJson(criteriaJson);
         return new Achievement(id, gameId, name, description, criteria);
+    }
+
+    public boolean meetsCriteria(PlayerGameStats stats) {
+        return criteria.isMet(stats);
     }
 
     public UUID id() {
@@ -42,6 +50,10 @@ public class Achievement {
     }
 
     public String criteria() {
+        return criteria.toJson();
+    }
+
+    public AchievementCriteria getCriteriaObject() {
         return criteria;
     }
 }

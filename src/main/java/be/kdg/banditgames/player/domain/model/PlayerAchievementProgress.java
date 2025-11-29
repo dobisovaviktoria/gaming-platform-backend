@@ -34,10 +34,35 @@ public class PlayerAchievementProgress {
         );
     }
 
+    public static PlayerAchievementProgress reconstitute(UUID id, PlayerId playerId, String achievementId,
+                                                         boolean unlocked, LocalDateTime unlockedAt) {
+        return new PlayerAchievementProgress(id, playerId, achievementId, unlocked, unlockedAt);
+    }
+
     public void unlock() {
         if (!unlocked) {
             this.unlocked = true;
             this.unlockedAt = LocalDateTime.now();
         }
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public PlayerId getPlayerId() {
+        return playerId;
+    }
+
+    public String getAchievementId() {
+        return achievementId;
+    }
+
+    public boolean isUnlocked() {
+        return unlocked;
+    }
+
+    public LocalDateTime getUnlockedAt() {
+        return unlockedAt;
     }
 }

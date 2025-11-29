@@ -6,10 +6,22 @@ import org.springframework.stereotype.Component;
 @Component
 public class AchievementEntityMapper {
     public Achievement toDomain(AchievementEntity entity) {
-        return Achievement.create(entity.getId(), entity.getGameId(), entity.getName(), entity.getDescription(), entity.getCriteria());
+        return Achievement.create(
+                entity.getId(),
+                entity.getGameId(),
+                entity.getName(),
+                entity.getDescription(),
+                entity.getCriteria()
+        );
     }
 
-    public AchievementEntity toEntity(Achievement entity) {
-        return new AchievementEntity(entity.id(), entity.gameId(), entity.name(), entity.description(), entity.criteria());
+    public AchievementEntity toEntity(Achievement achievement) {
+        return new AchievementEntity(
+                achievement.id(),
+                achievement.gameId(),
+                achievement.name(),
+                achievement.description(),
+                achievement.criteria()
+        );
     }
 }
