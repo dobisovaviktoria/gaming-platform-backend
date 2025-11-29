@@ -23,4 +23,5 @@ public interface PlayerRepositoryPort {
     List<Friendship> findFriendshipsInvolvingPlayer(PlayerId playerId);
     Friendship saveFriendship(Friendship friendship);
 
+    void updatePlayer(Player player);
 }

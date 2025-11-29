@@ -1,9 +1,11 @@
 package be.kdg.banditgames.player.adapter.out;
 
+import be.kdg.banditgames.player.domain.exceptions.PlayerNotFoundException;
 import be.kdg.banditgames.player.domain.model.Friendship;
 import be.kdg.banditgames.player.domain.model.Player;
 import be.kdg.banditgames.player.domain.valueobject.FriendshipId;
 import be.kdg.banditgames.player.domain.valueobject.FriendshipStatus;
+import be.kdg.banditgames.player.domain.valueobject.GameId;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 import be.kdg.banditgames.player.port.out.PlayerRepositoryPort;
 import org.springframework.stereotype.Component;
@@ -130,6 +132,23 @@ public class PlayerJpaAdapter implements PlayerRepositoryPort {
         FriendshipEntity entity = friendshipEntityMapper.toEntity(friendship);
         FriendshipEntity savedEntity = friendshipRepository.save(entity);
         return friendshipEntityMapper.toDomain(savedEntity);
+    }
+
+    @Override
+    public void updatePlayer(Player player) {
+        PlayerEntity existingEntity = playerRepository.findById(player.getId().value())
+                .orElseThrow(() -> new PlayerNotFoundException(player.getId()));
+
+        existingEntity.setUsername(player.getUsername().value());
+        existingEntity.setEmail(player.getEmail().value());
+
+        existingEntity.setFavoriteGameIds(
+                player.getFavoriteGames().stream()
+                        .map(GameId::value)
+                        .collect(Collectors.toList())
+        );
+
+        playerRepository.save(existingEntity);
     }
 
     @Override

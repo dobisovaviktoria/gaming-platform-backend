@@ -23,7 +23,7 @@ public class Player {
         this.username = Objects.requireNonNull(username, "Username cannot be null");
         this.email = Objects.requireNonNull(email, "Email cannot be null");
         this.createdAt = Objects.requireNonNull(createdAt, "Created at timestamp cannot be null");
-        this.favoriteGames = favoriteGames;
+        this.favoriteGames = favoriteGames != null ? new ArrayList<>(favoriteGames) : new ArrayList<>();
     }
 
     // Factory method
@@ -37,13 +37,25 @@ public class Player {
         );
     }
 
-    public List<GameId> getFavoriteGames() {
-        return Collections.unmodifiableList(favoriteGames);
+
+    public void addFavoriteGame(GameId gameId) {
+        Objects.requireNonNull(gameId, "Game ID cannot be null");
+
+        if (!this.favoriteGames.contains(gameId)) {
+            this.favoriteGames.add(gameId);
+        }
+    }
+
+    public void removeFavoriteGame(GameId gameId) {
+        Objects.requireNonNull(gameId, "Game ID cannot be null");
+        this.favoriteGames.remove(gameId);
     }
 
     // Getters
+
     public PlayerId getId() { return id; }
     public Username getUsername() { return username; }
     public Email getEmail() { return email; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public List<GameId> getFavoriteGames() {return Collections.unmodifiableList(favoriteGames);}
 }

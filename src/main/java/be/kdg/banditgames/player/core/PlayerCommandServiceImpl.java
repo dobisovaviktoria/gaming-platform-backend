@@ -4,13 +4,11 @@ import be.kdg.banditgames.player.domain.exceptions.FriendshipAlreadyExistsExcept
 import be.kdg.banditgames.player.domain.exceptions.FriendshipNotFoundException;
 import be.kdg.banditgames.player.domain.exceptions.PlayerNotFoundException;
 import be.kdg.banditgames.player.domain.model.Friendship;
+import be.kdg.banditgames.player.domain.model.Player;
 import be.kdg.banditgames.player.domain.valueobject.FriendshipId;
 import be.kdg.banditgames.player.domain.valueobject.FriendshipStatus;
 import be.kdg.banditgames.player.port.in.PlayerCommandService;
-import be.kdg.banditgames.player.port.in.commands.AcceptFriendRequestCommand;
-import be.kdg.banditgames.player.port.in.commands.BlockPlayerCommand;
-import be.kdg.banditgames.player.port.in.commands.RejectFriendRequestCommand;
-import be.kdg.banditgames.player.port.in.commands.SendFriendRequestCommand;
+import be.kdg.banditgames.player.port.in.commands.*;
 import be.kdg.banditgames.player.port.out.PlayerRepositoryPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -136,5 +134,24 @@ public class PlayerCommandServiceImpl implements PlayerCommandService {
 
             return playerRepositoryPort.saveFriendship(blockedFriendship);
         }
+    }
+
+    @Override
+    public void addFavoriteGame(AddFavoriteGameCommand command) {
+        Player player = playerRepositoryPort.loadByPlayerId(command.playerId())
+                .orElseThrow(() -> new PlayerNotFoundException(command.playerId()));
+
+        player.addFavoriteGame(command.gameId());
+        playerRepositoryPort.updatePlayer(player);
+    }
+
+    @Override
+    public void removeFavoriteGame(RemoveFavoriteGameCommand command) {
+        Player player = playerRepositoryPort.loadByPlayerId(command.playerId())
+                .orElseThrow(() -> new PlayerNotFoundException(command.playerId()));
+
+        player.removeFavoriteGame(command.gameId());
+
+        playerRepositoryPort.updatePlayer(player);
     }
 }
