@@ -5,7 +5,7 @@ Content-Type: application/x-www-form-urlencoded
 
 grant_type=password
 &client_id=banditgames-platform
-&username=messi
+&username=lucas
 &password=123456
 
 > {%
@@ -15,4 +15,13 @@ grant_type=password
 ### Get Current Player
 # @name getCurrentPlayer
 GET http://localhost:8080/api/players/current
+Authorization: Bearer {{auth_token}}
+
+
+###
+GET http://localhost:8080/api/players
+Authorization: Bearer {{auth_token}}
+
+###
+GET http://localhost:8080/api/players/friends
 Authorization: Bearer {{auth_token}}
