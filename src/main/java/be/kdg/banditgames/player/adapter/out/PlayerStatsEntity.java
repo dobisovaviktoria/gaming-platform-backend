@@ -26,6 +26,9 @@ public class PlayerStatsEntity {
     private int losses = 0;
 
     @Column(nullable = false)
+    private int draws = 0;
+
+    @Column(nullable = false)
     private int gamesPlayed = 0;
 
     @Column(nullable = false)
@@ -116,5 +119,13 @@ public class PlayerStatsEntity {
 
     public void setPerfectGames(int perfectGames) {
         this.perfectGames = perfectGames;
+    }
+
+    public int getDraws() {
+        return draws;
+    }
+
+    public void setDraws(int draws) {
+        this.draws = draws;
     }
 }

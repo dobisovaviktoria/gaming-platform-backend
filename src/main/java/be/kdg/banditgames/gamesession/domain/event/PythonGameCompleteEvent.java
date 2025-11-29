@@ -9,6 +9,8 @@ public record PythonGameCompleteEvent(
         UUID playerXId,
         UUID playerOId,
         UUID winnerId,
+        UUID loserId,
+        boolean isDraw,
         Map<String, Object> winnerStats,
         String completedAt
 ) {}

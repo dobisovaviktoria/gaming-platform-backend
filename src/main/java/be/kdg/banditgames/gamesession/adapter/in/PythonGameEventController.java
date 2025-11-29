@@ -4,14 +4,12 @@ import be.kdg.banditgames.game.domain.valueObject.PlayerGameStats;
 import be.kdg.banditgames.game.port.in.EvaluateAchievementsUseCase;
 import be.kdg.banditgames.gamesession.domain.event.PythonGameCompleteEvent;
 import be.kdg.banditgames.player.port.out.PlayerStatsRepositoryPort;
-import jakarta.annotation.security.PermitAll;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@PermitAll
 @RequestMapping("/api/game-events")
 public class PythonGameEventController {
 
@@ -28,9 +26,27 @@ public class PythonGameEventController {
 
     @PostMapping("/python-game-complete")
     public ResponseEntity<Void> handlePythonGameComplete(@RequestBody PythonGameCompleteEvent event) {
-        log.info("Received Python game completion: pythonGameId={}, winnerId={}",
-                event.pythonGameId(), event.winnerId());
+        log.info("Received Python game completion: pythonGameId={}, isDraw={}, winnerId={}",
+                event.pythonGameId(), event.isDraw(), event.winnerId());
 
+        try {
+            if (event.isDraw()) {
+                handleDraw(event);
+            } else if (event.winnerId() != null) {
+                handleWin(event);
+                handleLoss(event);
+            }
+
+            log.info("Successfully processed Python game completion");
+            return ResponseEntity.ok().build();
+
+        } catch (Exception e) {
+            log.error("Error processing Python game completion", e);
+            return ResponseEntity.status(500).build();
+        }
+    }
+
+    private void handleWin(PythonGameCompleteEvent event) {
         try {
             PlayerGameStats currentStats = statsRepo.getStats(event.winnerId(), event.gameId());
 
@@ -43,13 +59,42 @@ public class PythonGameEventController {
 
             evaluateAchievements.evaluateAchievements(event.winnerId(), event.gameId(), updatedStats);
 
-            log.info("Successfully processed Python game completion for player {}", event.winnerId());
-            return ResponseEntity.ok().build();
-
+            log.info("Successfully recorded win for player {}", event.winnerId());
         } catch (Exception e) {
-            log.error("Error processing Python game completion", e);
-            // Don't fail the Python game even if our backend fails
-            return ResponseEntity.status(500).build();
+            log.error("Error recording win for player {}", event.winnerId(), e);
+            throw e;
+        }
+    }
+
+    private void handleLoss(PythonGameCompleteEvent event) {
+        try {
+            PlayerGameStats currentStats = statsRepo.getStats(event.loserId(), event.gameId());
+
+            PlayerGameStats updatedStats = currentStats.withLoss();
+            statsRepo.saveStats(event.loserId(), event.gameId(), updatedStats);
+
+            log.info("Successfully recorded loss for player {}", event.loserId());
+        } catch (Exception e) {
+            log.error("Error recording loss for player {}", event.loserId(), e);
+            throw e;
+        }
+    }
+
+    private void handleDraw(PythonGameCompleteEvent event) {
+        try {
+            PlayerGameStats statsX = statsRepo.getStats(event.playerXId(), event.gameId());
+            PlayerGameStats updatedStatsX = statsX.withDraw();
+            statsRepo.saveStats(event.playerXId(), event.gameId(), updatedStatsX);
+
+            PlayerGameStats statsO = statsRepo.getStats(event.playerOId(), event.gameId());
+            PlayerGameStats updatedStatsO = statsO.withDraw();
+            statsRepo.saveStats(event.playerOId(), event.gameId(), updatedStatsO);
+
+            log.info("Successfully recorded draw for players {} and {}",
+                    event.playerXId(), event.playerOId());
+        } catch (Exception e) {
+            log.error("Error recording draw", e);
+            throw e;
         }
     }
 }
