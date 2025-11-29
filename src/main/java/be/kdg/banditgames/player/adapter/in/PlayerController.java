@@ -148,6 +148,35 @@ public class PlayerController {
         return ResponseEntity.ok(mapper.toFriendshipResponse(friendship));
     }
 
+    @PostMapping("/favorites/{gameId}")
+    public ResponseEntity<Void> addFavoriteGame(
+            @PathVariable String gameId,
+            @AuthenticationPrincipal Jwt jwt) {
+
+
+        Player me = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+
+        playerCommandService.addFavoriteGame(
+                new AddFavoriteGameCommand(me.getId(), GameId.fromString(gameId))
+        );
+
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/favorites/{gameId}")
+    public ResponseEntity<Void> removeFavoriteGame(
+            @PathVariable String gameId,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Player me = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+
+        playerCommandService.removeFavoriteGame(
+                new RemoveFavoriteGameCommand(me.getId(), GameId.fromString(gameId))
+        );
+
+        return ResponseEntity.ok().build();
+    }
+
     private GetCurrentUserQuery extractUserCommand(Jwt jwt) {
         String username = jwt.getClaimAsString("preferred_username");
         if (username == null) {
