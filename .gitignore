@@ -10,7 +10,6 @@ lerna-debug.log*
 .idea/
 
 target
-.mvn/wrapper
 
 # Ignore MySQL runtime files
 infrastructure/idp_mysql_data/

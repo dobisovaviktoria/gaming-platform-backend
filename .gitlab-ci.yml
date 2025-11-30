@@ -1,0 +1,16 @@
+stages:
+  - build
+  - test
+
+build-job:
+  stage: build
+  image: eclipse-temurin:21-jdk-alpine
+  script:
+  - ./mvnw clean compile
+
+test-job:
+  stage: test
+  image: eclipse-temurin:21-jdk-alpine
+  script:
+  - ./mvnw test
+
