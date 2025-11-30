@@ -1,16 +1,21 @@
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_MERGE_REQUEST_ID
+
 stages:
   - build
   - test
 
+default:
+  image: eclipse-temurin:21-jdk-alpine
+
 build-job:
   stage: build
-  image: eclipse-temurin:21-jdk-alpine
   script:
-  - ./mvnw clean compile
+    - ./mvnw clean compile
 
 test-job:
   stage: test
-  image: eclipse-temurin:21-jdk-alpine
   script:
-  - ./mvnw test
-
+    - ./mvnw test
