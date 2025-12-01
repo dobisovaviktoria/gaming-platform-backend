@@ -7,10 +7,13 @@ import be.kdg.banditgames.player.port.out.PlayerStatsRepositoryPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/game-events")
+@PreAuthorize("hasAnyRole('player', 'developer')")
+
 public class PythonGameEventController {
 
     private static final Logger log = LoggerFactory.getLogger(PythonGameEventController.class);
@@ -25,6 +28,7 @@ public class PythonGameEventController {
     }
 
     @PostMapping("/python-game-complete")
+
     public ResponseEntity<Void> handlePythonGameComplete(@RequestBody PythonGameCompleteEvent event) {
         log.info("Received Python game completion: pythonGameId={}, isDraw={}, winnerId={}",
                 event.pythonGameId(), event.isDraw(), event.winnerId());
