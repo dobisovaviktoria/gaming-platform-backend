@@ -1,7 +1,7 @@
 package be.kdg.banditgames.game.adapter.out;
 
 import be.kdg.banditgames.game.domain.Game;
-import be.kdg.banditgames.game.domain.GameId;
+import be.kdg.banditgames.game.domain.valueObject.GameId;
 import be.kdg.banditgames.game.port.out.GameRepositoryPort;
 import org.springframework.stereotype.Component;
 
@@ -19,17 +19,17 @@ public class GameJpaAdapter implements GameRepositoryPort {
         this.gameRepository = gameRepository;
         this.gameEntityMapper = gameEntityMapper;
     }
-    
+
     @Override
-    public List<Game> findAllAvailableGames() {
-        return gameRepository.findByIsAvailableTrue().stream()
+    public List<Game> findAll() {
+        return gameRepository.findAll().stream()
                 .map(gameEntityMapper::toDomain)
                 .collect(Collectors.toList());
     }
 
     @Override
     public Optional<Game> findById(GameId gameId) {
-        return gameRepository.findById(gameId.value())
+        return gameRepository.findById(gameId.id())
                 .map(gameEntityMapper::toDomain);
     }
 
@@ -44,6 +44,6 @@ public class GameJpaAdapter implements GameRepositoryPort {
 
     @Override
     public boolean existsById(GameId gameId) {
-        return gameRepository.existsById(gameId.value());
+        return gameRepository.existsById(gameId.id());
     }
 }
