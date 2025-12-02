@@ -22,3 +22,8 @@ INSERT INTO achievements (id, game_id, name, description, criteria) VALUES
 ('123e4567-e89b-12d3-a456-426614174004', '123e4567-e89b-12d3-a456-426614174000', 'Tic Tac Master', 'Win 10 games', '{"type":"WINS_COUNT","threshold":10}'),
 ('123e4567-e89b-12d3-a456-426614174005', '123e4567-e89b-12d3-a456-426614174000', 'Century Scorer', 'Score 100 points total', '{"type":"SCORE_THRESHOLD","threshold":100}')
 ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO game_rules (game_id, max_players)
+VALUES ('123e4567-e89b-12d3-a456-426614174000', 2)
+ON CONFLICT (game_id) DO NOTHING;
+

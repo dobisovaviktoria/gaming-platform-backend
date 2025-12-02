@@ -23,6 +23,12 @@ public class GameSessionService implements CompleteGameSessionUseCase {
         this.eventPublisher = eventPublisher;
     }
 
+    @Transactional
+    public void createGameSession(GameSession session) {
+        sessionRepo.save(session);
+    }
+
+
     @Override
     @Transactional
     public void completeSession(UUID sessionId, UUID winnerId) {
