@@ -1,0 +1,75 @@
+### Global Variables
+@host = http://localhost:8080/api
+@keycloak_token_url = http://localhost:8181/realms/bandit-games-realm/protocol/openid-connect/token
+@client_id = banditgames-platform
+@username_1 = deren
+@password_1 = 123456
+@username_2 = lucas
+@password_2 = 123456
+@game_id = 123e4567-e89b-12d3-a456-426614174000
+
+### ------------------------------------------------------------
+### 1. AUTHENTICATION (Get Tokens for 2 Players)
+### ------------------------------------------------------------
+
+### Login Wajhudin (Player 1)
+# @name loginWajhudin
+POST {{keycloak_token_url}}
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+    &client_id={{client_id}}
+    &username={{username_1}}
+    &password={{password_1}}
+
+> {%
+    client.global.set("auth_token_1", response.body.access_token);
+%}
+
+### Login John (Player 2)
+# @name loginJohn
+POST {{keycloak_token_url}}
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+    &client_id={{client_id}}
+    &username={{username_2}}
+    &password={{password_2}}
+
+> {%
+    client.global.set("auth_token_2", response.body.access_token);
+%}
+
+### ------------------------------------------------------------
+### 2. LOBBY FLOW
+### ------------------------------------------------------------
+
+### Wajhudin joins the Lobby
+# Expect: Status WAITING
+POST {{host}}/lobbies/join
+Authorization: Bearer {{auth_token_1}}
+Content-Type: application/json
+
+{
+  "gameId": "{{game_id}}"
+}
+
+### Wajhudin checks status (polling)
+# Expect: Status WAITING
+GET {{host}}/lobbies/status/{{game_id}}
+Authorization: Bearer {{auth_token_1}}
+
+### John joins the Lobby (Should match with Wajhudin)
+# Expect: Status MATCHED, sessionId UUID
+POST {{host}}/lobbies/join
+Authorization: Bearer {{auth_token_2}}
+Content-Type: application/json
+
+{
+  "gameId": "{{game_id}}"
+}
+
+### Wajhudin checks status again
+# Expect: Status MATCHED, sessionId UUID (same as John's)
+GET {{host}}/lobbies/status/{{game_id}}
+Authorization: Bearer {{auth_token_1}}

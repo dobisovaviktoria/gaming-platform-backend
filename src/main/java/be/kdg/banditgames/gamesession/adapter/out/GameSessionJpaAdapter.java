@@ -4,6 +4,7 @@ import be.kdg.banditgames.gamesession.domain.GameSession;
 import be.kdg.banditgames.gamesession.domain.SessionPlayerStats;
 import be.kdg.banditgames.gamesession.domain.valueobject.GameSessionId;
 import be.kdg.banditgames.gamesession.port.out.GameSessionRepositoryPort;
+import be.kdg.banditgames.gamesession.domain.valueobject.GameSessionStatus;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -45,6 +46,15 @@ public class GameSessionJpaAdapter implements GameSessionRepositoryPort {
     @Override
     public Optional<GameSession> findById(GameSessionId id) {
         return sessionRepo.findById(id.value()).map(this::toDomain);
+    }
+
+    @Override
+    public Optional<GameSession> findInProgressSessionByGameAndPlayer(String gameId, UUID playerId) {
+        return sessionRepo.findTopByGameIdAndPlayerIdsContainsAndStatusOrderByStartedAtDesc(
+                gameId,
+                playerId,
+                GameSessionStatus.IN_PROGRESS
+        ).map(this::toDomain);
     }
 
     private GameSession toDomain(GameSessionEntity entity) {

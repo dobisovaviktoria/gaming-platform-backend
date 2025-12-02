@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/games")
 public class GameController {
     
     private final GameQueryService gameQueryService;
@@ -20,7 +20,7 @@ public class GameController {
         this.gameQueryService = gameQueryService;
     }
     
-    @GetMapping("/games")
+    @GetMapping
     public ResponseEntity<List<GameResponse>> getAvailableGames(Authentication authentication) {
         List<Game> games = gameQueryService.getAvailableGames();
         
