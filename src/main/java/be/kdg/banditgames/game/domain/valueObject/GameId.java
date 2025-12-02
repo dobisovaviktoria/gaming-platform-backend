@@ -1,8 +1,8 @@
-package be.kdg.banditgames.game.domain;
+package be.kdg.banditgames.game.domain.valueObject;
 
 import java.util.UUID;
 
-public record GameId(UUID value) {
+public record GameId(UUID id) {
     public static GameId generate() {
         return new GameId(UUID.randomUUID());
     }
@@ -13,6 +13,6 @@ public record GameId(UUID value) {
     
     @Override
     public String toString() {
-        return value.toString();
+        return id.toString();
     }
 }
