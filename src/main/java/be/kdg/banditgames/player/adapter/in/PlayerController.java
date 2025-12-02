@@ -10,6 +10,7 @@ import be.kdg.banditgames.player.port.in.PlayerQueryService;
 import be.kdg.banditgames.player.port.in.commands.*;
 import be.kdg.banditgames.player.port.in.query.GetPlayerFriendsQuery;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +20,8 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/players")
+@PreAuthorize("hasAnyRole('player', 'developer')")
+
 public class PlayerController {
 
     private final PlayerQueryService playerQueryService;

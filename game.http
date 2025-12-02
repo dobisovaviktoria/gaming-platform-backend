@@ -5,8 +5,9 @@ Content-Type: application/x-www-form-urlencoded
 
 grant_type=password
 &client_id=banditgames-platform
-&username=wajhudin
-&password=123456
+&username=cherrytop
+&password=admin
+
 
 > {%
     client.global.set("auth_token", response.body.access_token);
@@ -16,3 +17,7 @@ grant_type=password
 # @name getAvailableGames
 GET http://localhost:8080/api/games
 Authorization: Bearer {{auth_token}}
+
+###// Unauthorized
+GET /api/games HTTP/1.1
+Host: localhost:8080

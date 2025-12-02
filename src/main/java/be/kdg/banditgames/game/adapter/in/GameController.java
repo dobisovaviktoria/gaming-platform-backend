@@ -7,6 +7,7 @@ import be.kdg.banditgames.game.domain.valueObject.OwnerId;
 import be.kdg.banditgames.game.port.in.GameQueryService;
 import be.kdg.banditgames.game.port.in.commands.AddGameCommand;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -27,9 +28,10 @@ public class GameController {
     }
     
     @GetMapping("/games")
-    public ResponseEntity<List<GameResponse>> getAllGames(Authentication authentication) {
+    @PreAuthorize("hasAnyRole('player', 'developer')")
+    public ResponseEntity<List<GameResponse>> getAvailableGames(Authentication authentication) {
         List<Game> games = gameQueryService.getAllGames();
-
+        
         List<GameResponse> responses = games.stream()
                 .map(game -> new GameResponse(
                         game.getId().toString(),
@@ -93,3 +95,6 @@ public class GameController {
         int maxPlayers
     ) {}
 }
+
+
+
