@@ -3,6 +3,7 @@ package be.kdg.banditgames.game.adapter.in;
 import be.kdg.banditgames.game.domain.Game;
 import be.kdg.banditgames.game.port.in.GameQueryService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,7 +21,9 @@ public class GameController {
         this.gameQueryService = gameQueryService;
     }
     
-    @GetMapping
+    @GetMapping("/games")
+    @PreAuthorize("hasAnyRole('player', 'developer')")
+
     public ResponseEntity<List<GameResponse>> getAvailableGames(Authentication authentication) {
         List<Game> games = gameQueryService.getAvailableGames();
         
@@ -43,3 +46,6 @@ public class GameController {
         boolean isAvailable
     ) {}
 }
+
+
+

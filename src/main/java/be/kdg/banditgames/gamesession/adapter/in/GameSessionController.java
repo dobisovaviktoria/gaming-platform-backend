@@ -4,6 +4,7 @@ import be.kdg.banditgames.gamesession.domain.GameSession;
 import be.kdg.banditgames.gamesession.port.in.CompleteGameSessionUseCase;
 import be.kdg.banditgames.gamesession.port.out.GameSessionRepositoryPort;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,6 +13,8 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/sessions")
+@PreAuthorize("hasAnyRole('player', 'developer')")
+
 public class GameSessionController {
 
     private final GameSessionRepositoryPort sessionRepo;

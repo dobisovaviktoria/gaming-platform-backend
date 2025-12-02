@@ -3,6 +3,7 @@ package be.kdg.banditgames.player.adapter.in;
 import be.kdg.banditgames.game.domain.valueObject.PlayerGameStats;
 import be.kdg.banditgames.player.port.out.PlayerStatsRepositoryPort;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,6 +11,8 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/players")
+@PreAuthorize("hasAnyRole('player', 'developer')")
+
 public class PlayerStatsController {
 
     private final PlayerStatsRepositoryPort statsRepo;
