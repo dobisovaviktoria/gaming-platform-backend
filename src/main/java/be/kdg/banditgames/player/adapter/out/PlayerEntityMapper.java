@@ -38,6 +38,9 @@ public class PlayerEntityMapper {
         entity.setUsername(player.getUsername().value());
         entity.setEmail(player.getEmail().value());
         entity.setCreatedAt(player.getCreatedAt());
+        entity.setFavoriteGameIds(player.getFavoriteGames()
+                .stream().map(GameId::value)
+                .collect(Collectors.toList()));
 
         return entity;
     }

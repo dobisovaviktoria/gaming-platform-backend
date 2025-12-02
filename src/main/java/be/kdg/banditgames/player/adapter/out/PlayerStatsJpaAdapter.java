@@ -34,6 +34,7 @@ public class PlayerStatsJpaAdapter implements PlayerStatsRepositoryPort {
 
         entity.setWins(stats.wins());
         entity.setLosses(stats.losses());
+        entity.setDraws(stats.draws());
         entity.setGamesPlayed(stats.gamesPlayed());
         entity.setTotalScore(stats.totalScore());
         entity.setTotalKills(stats.totalKills());

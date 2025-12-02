@@ -20,7 +20,11 @@ public class AchievementCriteria {
     public static AchievementCriteria fromJson(String json) {
         try {
             JsonNode node = mapper.readTree(json);
-            CriteriaType type = CriteriaType.valueOf(node.get("type").asText());
+            JsonNode typeNode = node.get("type");
+            if (typeNode == null) {
+                throw new IllegalArgumentException("Missing 'type' field in criteria JSON: " + json);
+            }
+            CriteriaType type = CriteriaType.valueOf(typeNode.asText());
             int threshold = node.has("threshold") ? node.get("threshold").asInt() : 0;
             return new AchievementCriteria(type, threshold, node);
         } catch (JsonProcessingException e) {
