@@ -7,12 +7,6 @@ stages:
   - build
   - test
 
-variables:
-  POSTGRES_DB: postgres
-  POSTGRES_USER: user
-  POSTGRES_PASSWORD: password
-  POSTGRES_HOST_AUTH_METHOD: trust
-
 default:
   image: eclipse-temurin:21-jdk-alpine
 
@@ -23,15 +17,6 @@ build-job:
 
 test-job:
   stage: test
-  services:
-    - postgres:17
-  variables:
-    SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/postgres"
-    SPRING_DATASOURCE_USERNAME: "$POSTGRES_USER"
-    SPRING_DATASOURCE_PASSWORD: "$POSTGRES_PASSWORD"
-    SPRING_SQL_INIT_MODE: "never"
-    SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: "http://mock-issuer"
-    SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: "http://mock-issuer/jwks"
   artifacts:
     reports:
       junit: target/surefire-reports/TEST-*.xml
