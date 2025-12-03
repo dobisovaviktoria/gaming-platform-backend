@@ -1,11 +1,10 @@
 package be.kdg.banditgames.game.adapter.in;
 
-import be.kdg.banditgames.game.adapter.in.request.AddGameDto;
-import be.kdg.banditgames.game.adapter.in.response.GameResponseDto;
+import be.kdg.banditgames.game.adapter.in.dto.AddGameDTO;
 import be.kdg.banditgames.game.domain.Game;
-import be.kdg.banditgames.game.domain.valueobject.OwnerId;
-import be.kdg.banditgames.game.port.in.AddGameUseCase;
-import be.kdg.banditgames.game.port.in.RetrieveGameUseCase;
+import be.kdg.banditgames.game.domain.valueObject.GameId;
+import be.kdg.banditgames.game.domain.valueObject.OwnerId;
+import be.kdg.banditgames.game.port.in.GameQueryService;
 import be.kdg.banditgames.game.port.in.commands.AddGameCommand;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,6 +19,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/games")
+@PreAuthorize("hasAnyRole('player', 'developer')")
 public class GameController {
     
     private final RetrieveGameUseCase retrieveGameUseCase;
