@@ -19,6 +19,8 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/games")
+@PreAuthorize("hasAnyRole('player', 'developer')")
+
 public class GameController {
     
     private final GameQueryService gameQueryService;
@@ -27,8 +29,7 @@ public class GameController {
         this.gameQueryService = gameQueryService;
     }
     
-    @GetMapping("/games")
-    @PreAuthorize("hasAnyRole('player', 'developer')")
+    @GetMapping()
     public ResponseEntity<List<GameResponse>> getAvailableGames(Authentication authentication) {
         List<Game> games = gameQueryService.getAllGames();
         
@@ -48,7 +49,7 @@ public class GameController {
         return ResponseEntity.ok(responses);
     }
 
-    @GetMapping("/games/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<GameResponse> getGameById(@PathVariable String id) {
         Optional<Game> gameOptional = gameQueryService.getGameById(new GameId(UUID.fromString(id)));
         if (gameOptional.isEmpty()) return ResponseEntity.notFound().build();
@@ -67,7 +68,7 @@ public class GameController {
         return ResponseEntity.ok(responses);
     }
 
-    @PostMapping("/games")
+    @PostMapping()
     public ResponseEntity<GameResponse> addGame(@AuthenticationPrincipal Jwt jwt, @RequestBody AddGameDTO gameRequest) {
         System.out.println(jwt.getClaimAsString("sub"));
         Game game = gameQueryService.addGame(new AddGameCommand(OwnerId.fromString(jwt.getClaimAsString("sub")), gameRequest.name(), gameRequest.url(), gameRequest.pictureUrl(), gameRequest.description(), gameRequest.rules(), gameRequest.maxPlayers()));
