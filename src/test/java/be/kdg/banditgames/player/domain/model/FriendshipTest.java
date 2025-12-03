@@ -1,6 +1,6 @@
 package be.kdg.banditgames.player.domain.model;
 
-import be.kdg.banditgames.player.domain.valueobject.FriendshipId;
+import be.kdg.banditgames.player.domain.Friendship;
 import be.kdg.banditgames.player.domain.valueobject.FriendshipStatus;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 import org.junit.jupiter.api.Test;
@@ -17,34 +17,34 @@ class FriendshipTest {
         PlayerId recipientId = PlayerId.generate();
 
         // Act
-        Friendship friendship = Friendship.createRequest(requesterId, recipientId);
+        Friendship friendship = Friendship.createPending(requesterId, recipientId);
 
         // Assert
-        assertThat(friendship.getId()).isNotNull();
-        assertThat(friendship.getRequesterId()).isEqualTo(requesterId);
-        assertThat(friendship.getRecipientId()).isEqualTo(recipientId);
-        assertThat(friendship.getStatus()).isEqualTo(FriendshipStatus.PENDING);
-        assertThat(friendship.getCreatedAt()).isNotNull();
-        assertThat(friendship.getUpdatedAt()).isNull();
+        assertThat(friendship.id()).isNotNull();
+        assertThat(friendship.requesterId()).isEqualTo(requesterId);
+        assertThat(friendship.recipientId()).isEqualTo(recipientId);
+        assertThat(friendship.status()).isEqualTo(FriendshipStatus.PENDING);
+        assertThat(friendship.createdAt()).isNotNull();
+        assertThat(friendship.updatedAt()).isNull();
     }
 
     @Test
     void acceptShouldChangeStatusToAccepted() {
         // Arrange
-        Friendship friendship = Friendship.createRequest(PlayerId.generate(), PlayerId.generate());
+        Friendship friendship = Friendship.createPending(PlayerId.generate(), PlayerId.generate());
 
         // Act
         friendship.accept();
 
         // Assert
-        assertThat(friendship.getStatus()).isEqualTo(FriendshipStatus.ACCEPTED);
-        assertThat(friendship.getUpdatedAt()).isNotNull();
+        assertThat(friendship.status()).isEqualTo(FriendshipStatus.ACCEPTED);
+        assertThat(friendship.updatedAt()).isNotNull();
     }
 
     @Test
     void acceptShouldThrowExceptionWhenNotPending() {
         // Arrange
-        Friendship friendship = Friendship.createRequest(PlayerId.generate(), PlayerId.generate());
+        Friendship friendship = Friendship.createPending(PlayerId.generate(), PlayerId.generate());
         friendship.accept();
 
         // Act & Assert
@@ -56,20 +56,20 @@ class FriendshipTest {
     @Test
     void rejectShouldChangeStatusToRejected() {
         // Arrange
-        Friendship friendship = Friendship.createRequest(PlayerId.generate(), PlayerId.generate());
+        Friendship friendship = Friendship.createPending(PlayerId.generate(), PlayerId.generate());
 
         // Act
         friendship.reject();
 
         // Assert
-        assertThat(friendship.getStatus()).isEqualTo(FriendshipStatus.REJECTED);
-        assertThat(friendship.getUpdatedAt()).isNotNull();
+        assertThat(friendship.status()).isEqualTo(FriendshipStatus.REJECTED);
+        assertThat(friendship.updatedAt()).isNotNull();
     }
 
     @Test
     void rejectShouldThrowExceptionWhenNotPending() {
         // Arrange
-        Friendship friendship = Friendship.createRequest(PlayerId.generate(), PlayerId.generate());
+        Friendship friendship = Friendship.createPending(PlayerId.generate(), PlayerId.generate());
         friendship.reject();
 
         // Act & Assert
@@ -81,26 +81,26 @@ class FriendshipTest {
     @Test
     void blockShouldChangeStatusToBlocked() {
         // Arrange
-        Friendship friendship = Friendship.createRequest(PlayerId.generate(), PlayerId.generate());
+        Friendship friendship = Friendship.createPending(PlayerId.generate(), PlayerId.generate());
 
         // Act
         friendship.block();
 
         // Assert
-        assertThat(friendship.getStatus()).isEqualTo(FriendshipStatus.BLOCKED);
-        assertThat(friendship.getUpdatedAt()).isNotNull();
+        assertThat(friendship.status()).isEqualTo(FriendshipStatus.BLOCKED);
+        assertThat(friendship.updatedAt()).isNotNull();
     }
 
     @Test
     void blockShouldWorkFromAnyStatus() {
         // Arrange
-        Friendship friendship = Friendship.createRequest(PlayerId.generate(), PlayerId.generate());
+        Friendship friendship = Friendship.createPending(PlayerId.generate(), PlayerId.generate());
         friendship.accept();
 
         // Act
         friendship.block();
 
         // Assert
-        assertThat(friendship.getStatus()).isEqualTo(FriendshipStatus.BLOCKED);
+        assertThat(friendship.status()).isEqualTo(FriendshipStatus.BLOCKED);
     }
 }

@@ -1,5 +1,6 @@
 package be.kdg.banditgames.game.adapter.out;
 
+import be.kdg.banditgames.game.adapter.out.event.AchievementPublisher;
 import be.kdg.banditgames.game.domain.event.AchievementUnlockedEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,7 +1,7 @@
 package be.kdg.banditgames.game.adapter.out;
 
+import be.kdg.banditgames.game.adapter.out.game.GameJpaAdapter;
 import be.kdg.banditgames.game.domain.Game;
-import be.kdg.banditgames.game.domain.GameId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +27,7 @@ class GameJpaAdapterIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        testGame = Game.crateGame(
+        testGame = Game.create(
                 new GameId(UUID.randomUUID()),
                 4,
                 "Test Game",
@@ -37,29 +37,29 @@ class GameJpaAdapterIntegrationTest {
     }
 
     @Test
-    void testFindAllAvailableGames() {
+    void testLoadAllAvailableGames() {
         // Act
-        List<Game> games = gameJpaAdapter.findAllAvailableGames();
+        List<Game> games = gameJpaAdapter.loadAllAvailableGames();
 
         // Assert
         assertThat(games).isNotEmpty();
-        assertThat(games).extracting(Game::getDescription).contains("Test Game");
+        assertThat(games).extracting(Game::description).contains("Test Game");
     }
 
     @Test
-    void testFindById() {
+    void testLoadById() {
         // Act
-        Optional<Game> found = gameJpaAdapter.findById(testGame.getId());
+        Optional<Game> found = gameJpaAdapter.findById(testGame.id());
 
         // Assert
         assertThat(found).isPresent();
-        assertThat(found.get().getDescription()).isEqualTo("Test Game");
+        assertThat(found.get().description()).isEqualTo("Test Game");
     }
 
     @Test
     void testExistsById() {
         // Act
-        boolean exists = gameJpaAdapter.existsById(testGame.getId());
+        boolean exists = gameJpaAdapter.existsById(testGame.id());
 
         // Assert
         assertThat(exists).isTrue();
@@ -68,7 +68,7 @@ class GameJpaAdapterIntegrationTest {
     @Test
     void testSaveNewGame() {
         // Arrange
-        Game newGame = Game.crateGame(
+        Game newGame = Game.create(
                 new GameId(UUID.randomUUID()),
                 2,
                 "Another test game",
@@ -79,7 +79,7 @@ class GameJpaAdapterIntegrationTest {
         Game saved = gameJpaAdapter.save(newGame);
 
         // Assert
-        assertThat(saved.getId()).isEqualTo(newGame.getId());
-        assertThat(saved.getDescription()).isEqualTo("Another test game");
+        assertThat(saved.id()).isEqualTo(newGame.id());
+        assertThat(saved.description()).isEqualTo("Another test game");
     }
 }

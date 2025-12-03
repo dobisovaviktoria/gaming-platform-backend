@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class GameTest {
 
     @Test
-    void crateGameShouldCreateGame() {
+    void createGameShouldCreate() {
         // Arrange
         GameId gameId = new GameId(UUID.randomUUID());
         int maxPlayers = 4;
@@ -17,22 +17,22 @@ class GameTest {
         boolean isAvailable = true;
 
         // Act
-        Game game = Game.crateGame(gameId, maxPlayers, description, isAvailable);
+        Game game = Game.create(gameId, maxPlayers, description, isAvailable);
 
         // Assert
-        assertThat(game.getId()).isEqualTo(gameId);
-        assertThat(game.getMaxPlayers()).isEqualTo(maxPlayers);
-        assertThat(game.getDescription()).isEqualTo(description);
+        assertThat(game.id()).isEqualTo(gameId);
+        assertThat(game.maxPlayers()).isEqualTo(maxPlayers);
+        assertThat(game.description()).isEqualTo(description);
         assertThat(game.isAvailable()).isTrue();
     }
 
     @Test
-    void crateGameShouldCreateUnavailableGame() {
+    void createGameShouldCreateUnavailable() {
         // Arrange
         GameId gameId = new GameId(UUID.randomUUID());
 
         // Act
-        Game game = Game.crateGame(gameId, 2, "Unavailable Game", false);
+        Game game = Game.create(gameId, 2, "Unavailable Game", false);
 
         // Assert
         assertThat(game.isAvailable()).isFalse();

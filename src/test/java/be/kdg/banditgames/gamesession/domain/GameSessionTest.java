@@ -2,6 +2,7 @@ package be.kdg.banditgames.gamesession.domain;
 
 import be.kdg.banditgames.gamesession.domain.event.GameSessionCompletedEvent;
 import be.kdg.banditgames.gamesession.domain.valueobject.GameSessionStatus;
+import be.kdg.banditgames.gamesession.domain.valueobject.SessionPlayerStats;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -23,12 +24,12 @@ class GameSessionTest {
         GameSession session = GameSession.create(gameId, Arrays.asList(player1, player2));
 
         // Assert
-        assertThat(session.getId()).isNotNull();
-        assertThat(session.getGameId()).isEqualTo(gameId);
-        assertThat(session.getPlayerIds()).containsExactly(player1, player2);
-        assertThat(session.getStatus()).isEqualTo(GameSessionStatus.IN_PROGRESS);
-        assertThat(session.getStartedAt()).isNotNull();
-        assertThat(session.getEndedAt()).isNull();
+        assertThat(session.id()).isNotNull();
+        assertThat(session.gameId()).isEqualTo(gameId);
+        assertThat(session.playerIds()).containsExactly(player1, player2);
+        assertThat(session.status()).isEqualTo(GameSessionStatus.IN_PROGRESS);
+        assertThat(session.startedAt()).isNotNull();
+        assertThat(session.endedAt()).isNull();
     }
 
     @Test
@@ -41,7 +42,7 @@ class GameSessionTest {
         session.recordPlayerAction(playerId, 100, 5);
 
         // Assert
-        SessionPlayerStats stats = session.getPlayerStats().get(playerId);
+        SessionPlayerStats stats = session.playerStats().get(playerId);
         assertThat(stats.score()).isEqualTo(100);
         assertThat(stats.kills()).isEqualTo(5);
     }
@@ -57,7 +58,7 @@ class GameSessionTest {
         session.recordPlayerAction(playerId, 75, 2);
 
         // Assert
-        SessionPlayerStats stats = session.getPlayerStats().get(playerId);
+        SessionPlayerStats stats = session.playerStats().get(playerId);
         assertThat(stats.score()).isEqualTo(125);
         assertThat(stats.kills()).isEqualTo(5);
     }
@@ -87,8 +88,8 @@ class GameSessionTest {
         GameSessionCompletedEvent event = session.complete(winnerId);
 
         // Assert
-        assertThat(session.getStatus()).isEqualTo(GameSessionStatus.COMPLETED);
-        assertThat(session.getEndedAt()).isNotNull();
+        assertThat(session.status()).isEqualTo(GameSessionStatus.COMPLETED);
+        assertThat(session.endedAt()).isNotNull();
         assertThat(event.winnerId()).isEqualTo(winnerId);
         assertThat(event.gameId()).isEqualTo("game-123");
         assertThat(event.winnerStats()).containsKey("score");

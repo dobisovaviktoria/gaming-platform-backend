@@ -1,12 +1,12 @@
 package be.kdg.banditgames.player.adapter.in;
 
-import be.kdg.banditgames.player.adapter.in.dto.PlayerDTOMapper;
-import be.kdg.banditgames.player.adapter.in.dto.PlayerProfileResponse;
-import be.kdg.banditgames.player.domain.model.Friendship;
-import be.kdg.banditgames.player.domain.model.Player;
+import be.kdg.banditgames.player.adapter.in.response.PlayerDTOMapper;
+import be.kdg.banditgames.player.adapter.in.response.PlayerProfileResponse;
+import be.kdg.banditgames.player.domain.Friendship;
+import be.kdg.banditgames.player.domain.Player;
 import be.kdg.banditgames.player.domain.valueobject.*;
-import be.kdg.banditgames.player.port.in.PlayerCommandService;
-import be.kdg.banditgames.player.port.in.PlayerQueryService;
+import be.kdg.banditgames.player.port.in.FriendshipRequestUseCase;
+import be.kdg.banditgames.player.port.in.PlayerProfileUseCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -27,10 +27,10 @@ import static org.mockito.Mockito.*;
 class PlayerControllerTest {
 
     @Mock
-    private PlayerQueryService playerQueryService;
+    private PlayerProfileUseCase playerProfileUseCase;
 
     @Mock
-    private PlayerCommandService playerCommandService;
+    private FriendshipRequestUseCase friendshipRequestUseCase;
 
     @Mock
     private PlayerDTOMapper mapper;
@@ -46,16 +46,16 @@ class PlayerControllerTest {
         // Arrange
         Player player = createTestPlayer();
         PlayerProfileResponse response = new PlayerProfileResponse(
-                player.getId().toString(),
-                player.getUsername().value(),
-                player.getEmail().value(),
+                player.id().toString(),
+                player.username().value(),
+                player.email().value(),
                 Collections.emptyList()
         );
 
         when(jwt.getClaimAsString("sub")).thenReturn("auth-123");
         when(jwt.getClaimAsString("email")).thenReturn("test@test.com");
         when(jwt.getClaimAsString("preferred_username")).thenReturn("testuser");
-        when(playerQueryService.getCurrentPlayer(any())).thenReturn(player);
+        when(playerProfileUseCase.currentPlayer(any())).thenReturn(player);
         when(mapper.toProfileResponse(player)).thenReturn(response);
 
         // Act
@@ -64,7 +64,7 @@ class PlayerControllerTest {
         // Assert
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(result.getBody()).isEqualTo(response);
-        verify(playerQueryService).getCurrentPlayer(any());
+        verify(playerProfileUseCase).currentPlayer(any());
     }
 
     @Test
@@ -72,13 +72,13 @@ class PlayerControllerTest {
         // Arrange
         Player player = createTestPlayer();
         PlayerId recipientId = PlayerId.generate();
-        Friendship friendship = Friendship.createRequest(player.getId(), recipientId);
+        Friendship friendship = Friendship.createPending(player.id(), recipientId);
 
         when(jwt.getClaimAsString("sub")).thenReturn("auth-123");
         when(jwt.getClaimAsString("email")).thenReturn("test@test.com");
         when(jwt.getClaimAsString("preferred_username")).thenReturn("testuser");
-        when(playerQueryService.getCurrentPlayer(any())).thenReturn(player);
-        when(playerCommandService.sendFriendRequest(any())).thenReturn(friendship);
+        when(playerProfileUseCase.currentPlayer(any())).thenReturn(player);
+        when(friendshipRequestUseCase.sendFriendRequest(any())).thenReturn(friendship);
 
         // Act
         ResponseEntity<?> result = playerController.sendFriendRequest(
@@ -87,7 +87,7 @@ class PlayerControllerTest {
 
         // Assert
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
-        verify(playerCommandService).sendFriendRequest(any());
+        verify(friendshipRequestUseCase).sendFriendRequest(any());
     }
 
     @Test
@@ -99,14 +99,14 @@ class PlayerControllerTest {
         when(jwt.getClaimAsString("sub")).thenReturn("auth-123");
         when(jwt.getClaimAsString("email")).thenReturn("test@test.com");
         when(jwt.getClaimAsString("preferred_username")).thenReturn("testuser");
-        when(playerQueryService.getCurrentPlayer(any())).thenReturn(player);
+        when(playerProfileUseCase.currentPlayer(any())).thenReturn(player);
 
         // Act
         ResponseEntity<Void> result = playerController.addFavoriteGame(gameId.toString(), jwt);
 
         // Assert
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
-        verify(playerCommandService).addFavoriteGame(any());
+        verify(friendshipRequestUseCase).addFavoriteGame(any());
     }
 
     @Test
@@ -118,14 +118,14 @@ class PlayerControllerTest {
         when(jwt.getClaimAsString("sub")).thenReturn("auth-123");
         when(jwt.getClaimAsString("email")).thenReturn("test@test.com");
         when(jwt.getClaimAsString("preferred_username")).thenReturn("testuser");
-        when(playerQueryService.getCurrentPlayer(any())).thenReturn(player);
+        when(playerProfileUseCase.currentPlayer(any())).thenReturn(player);
 
         // Act
         ResponseEntity<Void> result = playerController.removeFavoriteGame(gameId.toString(), jwt);
 
         // Assert
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
-        verify(playerCommandService).removeFavoriteGame(any());
+        verify(friendshipRequestUseCase).removeFavoriteGame(any());
     }
 
     private Player createTestPlayer() {

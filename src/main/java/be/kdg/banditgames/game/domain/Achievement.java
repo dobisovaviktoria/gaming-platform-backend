@@ -1,30 +1,40 @@
 package be.kdg.banditgames.game.domain;
 
-import be.kdg.banditgames.game.domain.valueObject.AchievementCriteria;
-import be.kdg.banditgames.game.domain.valueObject.PlayerGameStats;
+import be.kdg.banditgames.game.domain.valueobject.AchievementCriteria;
+import be.kdg.banditgames.game.domain.valueobject.GameId;
+import be.kdg.banditgames.player.domain.PlayerGameStats;
 
+import java.util.Objects;
 import java.util.UUID;
 
 public class Achievement {
-    private final UUID achievementId;
-    private final String gameId;
+    private final UUID id;
+    private final GameId gameId;
     private final String name;
     private final String description;
     private final AchievementCriteria criteria;
 
-    private Achievement(UUID id, String gameId, String name, String description, AchievementCriteria criteria) {
-        if (id == null) {
-            this.achievementId = UUID.randomUUID();
-        } else {
-            this.achievementId = id;
-        }
-        this.gameId = gameId;
-        this.name = name;
+    private Achievement(
+            UUID id,
+            GameId gameId,
+            String name,
+            String description,
+            AchievementCriteria criteria
+    ) {
+        this.id = id != null ? id : UUID.randomUUID();
+        this.gameId = Objects.requireNonNull(gameId, "Game id cannot be null");
+        this.name = Objects.requireNonNull(name, "Achievement name cannot be null");
         this.description = description;
-        this.criteria = criteria;
+        this.criteria = Objects.requireNonNull(criteria, "Achievement criteria cannot be null");
     }
 
-    public static Achievement create(UUID id, String gameId, String name, String description, String criteriaJson) {
+    public static Achievement create(
+            UUID id,
+            GameId gameId,
+            String name,
+            String description,
+            String criteriaJson
+    ) {
         AchievementCriteria criteria = AchievementCriteria.fromJson(criteriaJson);
         return new Achievement(id, gameId, name, description, criteria);
     }
@@ -34,10 +44,10 @@ public class Achievement {
     }
 
     public UUID id() {
-        return achievementId;
+        return id;
     }
 
-    public String gameId() {
+    public GameId gameId() {
         return gameId;
     }
 

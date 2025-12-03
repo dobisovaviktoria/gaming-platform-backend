@@ -1,7 +1,9 @@
 package be.kdg.banditgames.gamesession.adapter.out;
 
+import be.kdg.banditgames.gamesession.adapter.out.SessionPlayerStats.SessionPlayerStatsRepository;
+import be.kdg.banditgames.gamesession.adapter.out.gameSession.GameSessionEntity;
+import be.kdg.banditgames.gamesession.adapter.out.gameSession.GameSessionJpaRepository;
 import be.kdg.banditgames.gamesession.domain.GameSession;
-import be.kdg.banditgames.gamesession.domain.SessionPlayerStats;
 import be.kdg.banditgames.gamesession.domain.valueobject.GameSessionId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,13 +21,13 @@ import static org.assertj.core.api.Assertions.*;
 class GameSessionJpaAdapterTest {
 
     @Mock
-    private GameSessionRepository sessionRepo;
+    private GameSessionJpaRepository sessionRepo;
 
     @Mock
     private SessionPlayerStatsRepository statsRepo;
 
     @InjectMocks
-    private GameSessionJpaAdapter adapter;
+    private LoadGameSessionJpaAdapter adapter;
 
     @Test
     void saveShouldPersistSessionAndStats() {
@@ -34,11 +36,11 @@ class GameSessionJpaAdapterTest {
         GameSession session = GameSession.create("game1", List.of(playerId));
 
         GameSessionEntity entity = new GameSessionEntity();
-        entity.setId(session.getId().value());
-        entity.setGameId(session.getGameId());
-        entity.setPlayerIds(session.getPlayerIds());
-        entity.setStartedAt(session.getStartedAt());
-        entity.setStatus(session.getStatus());
+        entity.setId(session.id().value());
+        entity.setGameId(session.gameId());
+        entity.setPlayerIds(session.playerIds());
+        entity.setStartedAt(session.startedAt());
+        entity.setStatus(session.status());
 
         when(sessionRepo.save(any())).thenReturn(entity);
 
@@ -46,9 +48,9 @@ class GameSessionJpaAdapterTest {
         GameSession saved = adapter.save(session);
 
         // Assert
-        assertThat(saved.getId()).isEqualTo(session.getId());
+        assertThat(saved.id()).isEqualTo(session.id());
         verify(sessionRepo).save(any());
-        verify(statsRepo, times(session.getPlayerIds().size())).save(any());
+        verify(statsRepo, times(session.playerIds().size())).save(any());
     }
 
     @Test
@@ -66,11 +68,11 @@ class GameSessionJpaAdapterTest {
         when(statsRepo.findBySessionId(id)).thenReturn(List.of());
 
         // Act
-        Optional<GameSession> result = adapter.findById(GameSessionId.from(id));
+        Optional<GameSession> result = adapter.loadById(GameSessionId.from(id));
 
         // Assert
         assertThat(result).isPresent();
-        assertThat(result.get().getId().value()).isEqualTo(id);
+        assertThat(result.get().id().value()).isEqualTo(id);
     }
 
     @Test
@@ -80,7 +82,7 @@ class GameSessionJpaAdapterTest {
         when(sessionRepo.findById(id)).thenReturn(Optional.empty());
 
         // Act
-        Optional<GameSession> result = adapter.findById(GameSessionId.from(id));
+        Optional<GameSession> result = adapter.loadById(GameSessionId.from(id));
 
         // Assert
         assertThat(result).isEmpty();

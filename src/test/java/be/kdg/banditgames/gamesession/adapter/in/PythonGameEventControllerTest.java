@@ -1,9 +1,9 @@
 package be.kdg.banditgames.gamesession.adapter.in;
 
-import be.kdg.banditgames.game.domain.valueObject.PlayerGameStats;
+import be.kdg.banditgames.player.domain.PlayerGameStats;
 import be.kdg.banditgames.game.port.in.EvaluateAchievementsUseCase;
 import be.kdg.banditgames.gamesession.domain.event.PythonGameCompleteEvent;
-import be.kdg.banditgames.player.port.out.PlayerStatsRepositoryPort;
+import be.kdg.banditgames.player.port.out.SavePlayerStatsPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -25,7 +25,7 @@ import static org.mockito.Mockito.*;
 class PythonGameEventControllerTest {
 
     @Mock
-    private PlayerStatsRepositoryPort statsRepo;
+    private SavePlayerStatsPort statsRepo;
 
     @Mock
     private EvaluateAchievementsUseCase evaluateAchievements;
@@ -66,8 +66,8 @@ class PythonGameEventControllerTest {
 
         // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        verify(statsRepo).saveStats(eq(winnerId), eq(gameId), any(PlayerGameStats.class));
-        verify(statsRepo).saveStats(eq(loserId), eq(gameId), any(PlayerGameStats.class));
+        verify(statsRepo).save(eq(winnerId), eq(gameId), any(PlayerGameStats.class));
+        verify(statsRepo).save(eq(loserId), eq(gameId), any(PlayerGameStats.class));
         verify(evaluateAchievements).evaluateAchievements(eq(winnerId), eq(gameId), any());
     }
 
@@ -99,8 +99,8 @@ class PythonGameEventControllerTest {
 
         // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        verify(statsRepo).saveStats(eq(playerX), eq(gameId), any(PlayerGameStats.class));
-        verify(statsRepo).saveStats(eq(playerO), eq(gameId), any(PlayerGameStats.class));
+        verify(statsRepo).save(eq(playerX), eq(gameId), any(PlayerGameStats.class));
+        verify(statsRepo).save(eq(playerO), eq(gameId), any(PlayerGameStats.class));
         verify(evaluateAchievements, never()).evaluateAchievements(any(), any(), any());
     }
 

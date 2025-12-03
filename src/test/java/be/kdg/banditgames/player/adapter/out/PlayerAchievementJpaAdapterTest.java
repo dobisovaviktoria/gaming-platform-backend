@@ -1,6 +1,10 @@
 package be.kdg.banditgames.player.adapter.out;
 
-import be.kdg.banditgames.player.domain.model.PlayerAchievementProgress;
+import be.kdg.banditgames.player.adapter.out.playerAchievement.PlayerAchievementJpaAdapter;
+import be.kdg.banditgames.player.adapter.out.playerAchievement.PlayerAchievementEntity;
+import be.kdg.banditgames.player.adapter.out.playerAchievement.PlayerAchievementEntityMapper;
+import be.kdg.banditgames.player.adapter.out.playerAchievement.PlayerAchievementRepository;
+import be.kdg.banditgames.player.domain.PlayerAchievementProgress;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

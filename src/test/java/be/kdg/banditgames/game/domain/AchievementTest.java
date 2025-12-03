@@ -1,6 +1,6 @@
 package be.kdg.banditgames.game.domain;
 
-import be.kdg.banditgames.game.domain.valueObject.PlayerGameStats;
+import be.kdg.banditgames.player.domain.PlayerGameStats;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;

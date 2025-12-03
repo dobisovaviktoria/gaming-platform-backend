@@ -1,13 +1,11 @@
 package be.kdg.banditgames.player.domain.model;
 
+import be.kdg.banditgames.player.domain.Player;
 import be.kdg.banditgames.player.domain.valueobject.Email;
 import be.kdg.banditgames.player.domain.valueobject.GameId;
-import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 import be.kdg.banditgames.player.domain.valueobject.Username;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,33 +19,33 @@ class PlayerTest {
         Email email = new Email("test@example.com");
 
         // Act
-        Player player = Player.createNew(username, email);
+        Player player = Player.create(username, email);
 
         // Assert
-        assertThat(player.getId()).isNotNull();
-        assertThat(player.getUsername()).isEqualTo(username);
-        assertThat(player.getEmail()).isEqualTo(email);
-        assertThat(player.getCreatedAt()).isNotNull();
-        assertThat(player.getFavoriteGames()).isEmpty();
+        assertThat(player.id()).isNotNull();
+        assertThat(player.username()).isEqualTo(username);
+        assertThat(player.email()).isEqualTo(email);
+        assertThat(player.createdAt()).isNotNull();
+        assertThat(player.favoriteGames()).isEmpty();
     }
 
     @Test
     void addFavoriteGameShouldAddGame() {
         // Arrange
-        Player player = Player.createNew(new Username("test"), new Email("test@example.com"));
+        Player player = Player.create(new Username("test"), new Email("test@example.com"));
         GameId gameId = GameId.generate();
 
         // Act
         player.addFavoriteGame(gameId);
 
         // Assert
-        assertThat(player.getFavoriteGames()).contains(gameId);
+        assertThat(player.favoriteGames()).contains(gameId);
     }
 
     @Test
     void addFavoriteGameShouldNotAddDuplicate() {
         // Arrange
-        Player player = Player.createNew(new Username("test"), new Email("test@example.com"));
+        Player player = Player.create(new Username("test"), new Email("test@example.com"));
         GameId gameId = GameId.generate();
 
         // Act
@@ -55,13 +53,13 @@ class PlayerTest {
         player.addFavoriteGame(gameId);
 
         // Assert
-        assertThat(player.getFavoriteGames()).hasSize(1);
+        assertThat(player.favoriteGames()).hasSize(1);
     }
 
     @Test
     void removeFavoriteGameShouldRemoveGame() {
         // Arrange
-        Player player = Player.createNew(new Username("test"), new Email("test@example.com"));
+        Player player = Player.create(new Username("test"), new Email("test@example.com"));
         GameId gameId = GameId.generate();
         player.addFavoriteGame(gameId);
 
@@ -69,14 +67,14 @@ class PlayerTest {
         player.removeFavoriteGame(gameId);
 
         // Assert
-        assertThat(player.getFavoriteGames()).isEmpty();
+        assertThat(player.favoriteGames()).isEmpty();
     }
 
     @Test
-    void getFavoriteGamesShouldReturnUnmodifiableList() {
+    void favoriteGamesShouldReturnUnmodifiableList() {
         // Arrange
-        Player player = Player.createNew(new Username("test"), new Email("test@example.com"));
-        List<GameId> games = player.getFavoriteGames();
+        Player player = Player.create(new Username("test"), new Email("test@example.com"));
+        List<GameId> games = player.favoriteGames();
 
         // Act & Assert
         assertThat(games).isInstanceOf(List.class);

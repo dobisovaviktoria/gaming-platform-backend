@@ -1,9 +1,9 @@
 package be.kdg.banditgames.game.core;
 
 import be.kdg.banditgames.game.domain.Achievement;
-import be.kdg.banditgames.game.domain.valueObject.PlayerGameStats;
-import be.kdg.banditgames.game.port.out.AchievementEventPublisherPort;
-import be.kdg.banditgames.game.port.out.AchievementRepositoryPort;
+import be.kdg.banditgames.player.domain.PlayerGameStats;
+import be.kdg.banditgames.game.port.out.PublishAchievementUnlockedPort;
+import be.kdg.banditgames.game.port.out.LoadAchievementPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -20,10 +20,10 @@ import static org.mockito.Mockito.*;
 class AchievementEvaluatorTest {
 
     @Mock
-    private AchievementEventPublisherPort publisher;
+    private PublishAchievementUnlockedPort publisher;
 
     @Mock
-    private AchievementRepositoryPort repository;
+    private LoadAchievementPort repository;
 
     @InjectMocks
     private AchievementEvaluator achievementEvaluator;

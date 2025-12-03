@@ -3,8 +3,8 @@ package be.kdg.banditgames.gamesession.core;
 import be.kdg.banditgames.gamesession.domain.GameSession;
 import be.kdg.banditgames.gamesession.domain.event.GameSessionCompletedEvent;
 import be.kdg.banditgames.gamesession.domain.valueobject.GameSessionId;
-import be.kdg.banditgames.gamesession.port.out.GameSessionEventPublisherPort;
-import be.kdg.banditgames.gamesession.port.out.GameSessionRepositoryPort;
+import be.kdg.banditgames.gamesession.port.out.PublishGameSessionEventPort;
+import be.kdg.banditgames.gamesession.port.out.LoadGameSessionPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -25,10 +25,10 @@ import static org.mockito.Mockito.*;
 class GameSessionServiceTest {
 
     @Mock
-    private GameSessionRepositoryPort sessionRepo;
+    private LoadGameSessionPort sessionRepo;
 
     @Mock
-    private GameSessionEventPublisherPort eventPublisher;
+    private PublishGameSessionEventPort eventPublisher;
 
     @InjectMocks
     private GameSessionService gameSessionService;
@@ -44,7 +44,7 @@ class GameSessionServiceTest {
         GameSession session = GameSession.create(gameId, Arrays.asList(winnerId, loserId));
         session.recordPlayerAction(winnerId, 150, 10);
 
-        when(sessionRepo.findById(GameSessionId.from(sessionId)))
+        when(sessionRepo.getById(GameSessionId.from(sessionId)))
                 .thenReturn(Optional.of(session));
         when(sessionRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
@@ -56,8 +56,8 @@ class GameSessionServiceTest {
         verify(sessionRepo).save(sessionCaptor.capture());
 
         GameSession savedSession = sessionCaptor.getValue();
-        assertThat(savedSession.getStatus().name()).isEqualTo("COMPLETED");
-        assertThat(savedSession.getEndedAt()).isNotNull();
+        assertThat(savedSession.status().name()).isEqualTo("COMPLETED");
+        assertThat(savedSession.endedAt()).isNotNull();
 
         ArgumentCaptor<GameSessionCompletedEvent> eventCaptor =
                 ArgumentCaptor.forClass(GameSessionCompletedEvent.class);
@@ -74,7 +74,7 @@ class GameSessionServiceTest {
         UUID sessionId = UUID.randomUUID();
         UUID winnerId = UUID.randomUUID();
 
-        when(sessionRepo.findById(GameSessionId.from(sessionId)))
+        when(sessionRepo.getById(GameSessionId.from(sessionId)))
                 .thenReturn(Optional.empty());
 
         // Act & Assert

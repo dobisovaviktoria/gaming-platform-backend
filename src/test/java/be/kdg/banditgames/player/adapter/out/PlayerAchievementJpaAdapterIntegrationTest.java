@@ -1,6 +1,7 @@
 package be.kdg.banditgames.player.adapter.out;
 
-import be.kdg.banditgames.player.domain.model.PlayerAchievementProgress;
+import be.kdg.banditgames.player.adapter.out.playerAchievement.PlayerAchievementJpaAdapter;
+import be.kdg.banditgames.player.domain.PlayerAchievementProgress;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,8 +47,8 @@ class PlayerAchievementJpaAdapterIntegrationTest {
 
         // Assert
         assertThat(found).isPresent();
-        assertThat(found.get().getPlayerId()).isEqualTo(playerId);
-        assertThat(found.get().getAchievementId()).isEqualTo(achievementId);
+        assertThat(found.get().playerId()).isEqualTo(playerId);
+        assertThat(found.get().achievementId()).isEqualTo(achievementId);
     }
 
     @Test
@@ -57,7 +58,7 @@ class PlayerAchievementJpaAdapterIntegrationTest {
 
         // Assert
         assertThat(progressList).hasSize(1);
-        assertThat(progressList.getFirst().getAchievementId()).isEqualTo(achievementId);
+        assertThat(progressList.getFirst().achievementId()).isEqualTo(achievementId);
     }
 
     @Test
@@ -71,7 +72,7 @@ class PlayerAchievementJpaAdapterIntegrationTest {
         Optional<PlayerAchievementProgress> found = playerAchievementJpaAdapter.findByPlayerIdAndAchievementId(playerId, newAchievementId);
 
         // Assert
-        assertThat(saved.getAchievementId()).isEqualTo(newAchievementId);
+        assertThat(saved.achievementId()).isEqualTo(newAchievementId);
         assertThat(found).isPresent();
     }
 }

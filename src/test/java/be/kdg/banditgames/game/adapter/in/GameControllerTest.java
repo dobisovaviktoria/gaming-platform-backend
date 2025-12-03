@@ -1,8 +1,7 @@
 package be.kdg.banditgames.game.adapter.in;
 
 import be.kdg.banditgames.game.domain.Game;
-import be.kdg.banditgames.game.domain.GameId;
-import be.kdg.banditgames.game.port.in.GameQueryService;
+import be.kdg.banditgames.game.port.in.RetrieveGamesUseCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -24,7 +23,7 @@ import static org.mockito.Mockito.*;
 class GameControllerTest {
 
     @Mock
-    private GameQueryService gameQueryService;
+    private RetrieveGamesUseCase retrieveGamesUseCase;
 
     @Mock
     private Authentication authentication;
@@ -35,11 +34,11 @@ class GameControllerTest {
     @Test
     void getAvailableGamesShouldReturnGamesWhenGamesExist() {
         // Arrange
-        Game game1 = Game.crateGame(new GameId(UUID.randomUUID()), 2, "Tic Tac Toe", true);
-        Game game2 = Game.crateGame(new GameId(UUID.randomUUID()), 4, "Chess", true);
+        Game game1 = Game.create(new GameId(UUID.randomUUID()), 2, "Tic Tac Toe", true);
+        Game game2 = Game.create(new GameId(UUID.randomUUID()), 4, "Chess", true);
         List<Game> games = Arrays.asList(game1, game2);
 
-        when(gameQueryService.getAvailableGames()).thenReturn(games);
+        when(retrieveGamesUseCase.retrieveAvailableGames()).thenReturn(games);
 
         // Act
         ResponseEntity<List<GameController.GameResponse>> response =
@@ -48,16 +47,16 @@ class GameControllerTest {
         // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).hasSize(2);
-        assertThat(response.getBody().get(0).gameId()).isEqualTo(game1.getId().toString());
+        assertThat(response.getBody().get(0).gameId()).isEqualTo(game1.id().toString());
         assertThat(response.getBody().get(0).maxPlayers()).isEqualTo(2);
         assertThat(response.getBody().get(0).description()).isEqualTo("Tic Tac Toe");
-        verify(gameQueryService).getAvailableGames();
+        verify(retrieveGamesUseCase).retrieveAvailableGames();
     }
 
     @Test
     void getAvailableGamesShouldReturnEmptyListWhenNoGamesAvailable() {
         // Arrange
-        when(gameQueryService.getAvailableGames()).thenReturn(Collections.emptyList());
+        when(retrieveGamesUseCase.retrieveAvailableGames()).thenReturn(Collections.emptyList());
 
         // Act
         ResponseEntity<List<GameController.GameResponse>> response =
@@ -66,6 +65,6 @@ class GameControllerTest {
         // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isEmpty();
-        verify(gameQueryService).getAvailableGames();
+        verify(retrieveGamesUseCase).retrieveAvailableGames();
     }
 }

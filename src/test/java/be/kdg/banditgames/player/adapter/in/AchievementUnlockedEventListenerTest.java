@@ -1,9 +1,9 @@
 package be.kdg.banditgames.player.adapter.in;
 
 import be.kdg.banditgames.game.domain.event.AchievementUnlockedEvent;
-import be.kdg.banditgames.player.domain.model.PlayerAchievementProgress;
+import be.kdg.banditgames.player.domain.PlayerAchievementProgress;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
-import be.kdg.banditgames.player.port.out.PlayerAchievementRepositoryPort;
+import be.kdg.banditgames.player.port.out.LoadPlayerAchievementPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -20,7 +20,7 @@ import static org.mockito.Mockito.*;
 class AchievementUnlockedEventListenerTest {
 
     @Mock
-    private PlayerAchievementRepositoryPort playerAchievementRepo;
+    private LoadPlayerAchievementPort playerAchievementRepo;
 
     @InjectMocks
     private AchievementUnlockedEventListener listener;

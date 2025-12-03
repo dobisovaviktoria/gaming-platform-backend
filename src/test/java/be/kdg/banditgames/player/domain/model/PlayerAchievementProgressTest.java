@@ -1,5 +1,6 @@
 package be.kdg.banditgames.player.domain.model;
 
+import be.kdg.banditgames.player.domain.PlayerAchievementProgress;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 import org.junit.jupiter.api.Test;
 
@@ -20,11 +21,11 @@ class PlayerAchievementProgressTest {
         PlayerAchievementProgress progress = PlayerAchievementProgress.newProgress(playerId, achievementId);
 
         // Assert
-        assertThat(progress.getId()).isNotNull();
-        assertThat(progress.getPlayerId()).isEqualTo(playerId);
-        assertThat(progress.getAchievementId()).isEqualTo(achievementId);
+        assertThat(progress.id()).isNotNull();
+        assertThat(progress.playerId()).isEqualTo(playerId);
+        assertThat(progress.achievementId()).isEqualTo(achievementId);
         assertThat(progress.isUnlocked()).isFalse();
-        assertThat(progress.getUnlockedAt()).isNull();
+        assertThat(progress.unlockedAt()).isNull();
     }
 
     @Test
@@ -40,8 +41,8 @@ class PlayerAchievementProgressTest {
 
         // Assert
         assertThat(progress.isUnlocked()).isTrue();
-        assertThat(progress.getUnlockedAt()).isNotNull();
-        assertThat(progress.getUnlockedAt()).isBefore(LocalDateTime.now().plusSeconds(1));
+        assertThat(progress.unlockedAt()).isNotNull();
+        assertThat(progress.unlockedAt()).isBefore(LocalDateTime.now().plusSeconds(1));
     }
 
     @Test
@@ -52,13 +53,13 @@ class PlayerAchievementProgressTest {
                 UUID.randomUUID().toString()
         );
         progress.unlock();
-        LocalDateTime firstUnlockTime = progress.getUnlockedAt();
+        LocalDateTime firstUnlockTime = progress.unlockedAt();
 
         // Act
         progress.unlock();
 
         // Assert
-        assertThat(progress.getUnlockedAt()).isEqualTo(firstUnlockTime);
+        assertThat(progress.unlockedAt()).isEqualTo(firstUnlockTime);
     }
 
     @Test
@@ -75,10 +76,10 @@ class PlayerAchievementProgressTest {
         );
 
         // Assert
-        assertThat(progress.getId()).isEqualTo(id);
-        assertThat(progress.getPlayerId()).isEqualTo(playerId);
-        assertThat(progress.getAchievementId()).isEqualTo(achievementId);
+        assertThat(progress.id()).isEqualTo(id);
+        assertThat(progress.playerId()).isEqualTo(playerId);
+        assertThat(progress.achievementId()).isEqualTo(achievementId);
         assertThat(progress.isUnlocked()).isTrue();
-        assertThat(progress.getUnlockedAt()).isEqualTo(unlockedAt);
+        assertThat(progress.unlockedAt()).isEqualTo(unlockedAt);
     }
 }

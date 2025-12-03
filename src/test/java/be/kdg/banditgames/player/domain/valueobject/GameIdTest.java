@@ -20,7 +20,7 @@ class GameIdTest {
     }
 
     @Test
-    void fromStringShouldCreateGameIdFromString() {
+    void fromStringShouldCreateIdFromString() {
         // Arrange
         String uuidString = UUID.randomUUID().toString();
 

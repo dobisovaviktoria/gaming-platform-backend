@@ -1,5 +1,6 @@
 package be.kdg.banditgames.gamesession.adapter.out;
 
+import be.kdg.banditgames.gamesession.adapter.out.event.GameSessionEventPublisher;
 import be.kdg.banditgames.gamesession.domain.event.GameSessionCompletedEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

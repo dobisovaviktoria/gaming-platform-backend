@@ -1,6 +1,8 @@
 package be.kdg.banditgames.player.adapter.out;
 
-import be.kdg.banditgames.player.domain.model.Player;
+import be.kdg.banditgames.player.adapter.out.player.PlayerEntity;
+import be.kdg.banditgames.player.adapter.out.player.PlayerEntityMapper;
+import be.kdg.banditgames.player.domain.Player;
 import be.kdg.banditgames.player.domain.valueobject.Email;
 import be.kdg.banditgames.player.domain.valueobject.GameId;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
@@ -32,10 +34,10 @@ class PlayerEntityMapperTest {
         Player player = mapper.toDomain(entity);
 
         // Assert
-        assertThat(player.getId().value()).isEqualTo(playerId);
-        assertThat(player.getUsername().value()).isEqualTo("testUser");
-        assertThat(player.getEmail().value()).isEqualTo("test@example.com");
-        assertThat(player.getFavoriteGames()).hasSize(2);
+        assertThat(player.id().value()).isEqualTo(playerId);
+        assertThat(player.username().value()).isEqualTo("testUser");
+        assertThat(player.email().value()).isEqualTo("test@example.com");
+        assertThat(player.favoriteGames()).hasSize(2);
     }
 
     @Test

@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PlayerIdTest {
 
     @Test
-    void generateShouldCreateNewPlayerId() {
+    void generateShouldCreatePlayerId() {
         // Act
         PlayerId id1 = PlayerId.generate();
         PlayerId id2 = PlayerId.generate();

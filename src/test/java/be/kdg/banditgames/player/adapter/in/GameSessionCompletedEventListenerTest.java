@@ -1,9 +1,9 @@
 package be.kdg.banditgames.player.adapter.in;
 
-import be.kdg.banditgames.game.domain.valueObject.PlayerGameStats;
+import be.kdg.banditgames.player.domain.PlayerGameStats;
 import be.kdg.banditgames.game.port.in.EvaluateAchievementsUseCase;
 import be.kdg.banditgames.gamesession.domain.event.GameSessionCompletedEvent;
-import be.kdg.banditgames.player.port.out.PlayerStatsRepositoryPort;
+import be.kdg.banditgames.player.port.out.SavePlayerStatsPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -26,7 +26,7 @@ import static org.mockito.Mockito.when;
 class GameSessionCompletedEventListenerTest {
 
     @Mock
-    private PlayerStatsRepositoryPort statsRepo;
+    private SavePlayerStatsPort statsRepo;
 
     @Mock
     private EvaluateAchievementsUseCase evaluateAchievements;
@@ -61,7 +61,7 @@ class GameSessionCompletedEventListenerTest {
 
         // Assert
         ArgumentCaptor<PlayerGameStats> statsCaptor = ArgumentCaptor.forClass(PlayerGameStats.class);
-        verify(statsRepo).saveStats(eq(winnerId), eq(gameId), statsCaptor.capture());
+        verify(statsRepo).save(eq(winnerId), eq(gameId), statsCaptor.capture());
 
         PlayerGameStats savedStats = statsCaptor.getValue();
         assertThat(savedStats.wins()).isEqualTo(1);

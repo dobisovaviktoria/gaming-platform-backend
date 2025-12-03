@@ -1,17 +1,18 @@
 package be.kdg.banditgames.player.adapter.in;
 
-import be.kdg.banditgames.game.domain.Achievement;
-import be.kdg.banditgames.game.port.out.AchievementRepositoryPort;
-import be.kdg.banditgames.player.domain.model.PlayerAchievementProgress;
+import be.kdg.banditgames.player.adapter.in.response.AchievementDto;
+import be.kdg.banditgames.player.adapter.in.response.PlayerAchievementsResponse;
+import be.kdg.banditgames.player.domain.PlayerAchievementProgress;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
-import be.kdg.banditgames.player.port.out.PlayerAchievementRepositoryPort;
+import be.kdg.banditgames.player.port.in.PlayerAchievementUseCase;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -19,53 +20,48 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/players")
 public class PlayerAchievementController {
 
-    private final PlayerAchievementRepositoryPort playerAchievementRepo;
-    private final AchievementRepositoryPort achievementRepo;
+    private final PlayerAchievementUseCase useCase;
 
-    public PlayerAchievementController(PlayerAchievementRepositoryPort playerAchievementRepo,
-                                       AchievementRepositoryPort achievementRepo) {
-        this.playerAchievementRepo = playerAchievementRepo;
-        this.achievementRepo = achievementRepo;
+    public PlayerAchievementController(PlayerAchievementUseCase useCase) {
+        this.useCase = useCase;
     }
 
     @GetMapping("/{playerId}/games/{gameId}/achievements")
     public ResponseEntity<PlayerAchievementsResponse> getPlayerAchievementsForGame(
             @PathVariable UUID playerId,
-            @PathVariable String gameId,
-            Authentication authentication) {
+            @PathVariable UUID gameId) {
 
-        // Get all achievements for this game
-        List<Achievement> allAchievements = achievementRepo.findByGameId(gameId);
+        var achievements = useCase.getAchievementsForGame(gameId);
+        var progressList = useCase.getPlayerProgress(playerId);
 
-        // Get player's progress
-        List<PlayerAchievementProgress> progress = playerAchievementRepo.findByPlayerId(new PlayerId(playerId));
-        Map<String, PlayerAchievementProgress> progressMap = progress.stream()
-                .collect(Collectors.toMap(PlayerAchievementProgress::getAchievementId, p -> p));
+        var progressMap = progressList.stream()
+                .collect(Collectors.toMap(
+                        p -> p.achievementId(),
+                        p -> p
+                ));
 
-        // Combine
-        List<AchievementDto> achievements = allAchievements.stream()
-                .map(achievement -> {
-                    PlayerAchievementProgress p = progressMap.get(achievement.id().toString());
+        var dtos = achievements.stream()
+                .map(a -> {
+                    var p = progressMap.get(a.id().toString());
                     return new AchievementDto(
-                            achievement.id(),
-                            achievement.name(),
-                            achievement.description(),
-                            achievement.criteria(),
+                            a.id(),
+                            a.name(),
+                            a.description(),
+                            a.criteria(),
                             p != null && p.isUnlocked(),
-                            p != null ? p.getUnlockedAt() : null
+                            p != null ? p.unlockedAt() : null
                     );
                 })
                 .toList();
 
-        long unlockedCount = achievements.stream().filter(AchievementDto::unlocked).count();
-
-        return ResponseEntity.ok(new PlayerAchievementsResponse(
-                playerId,
-                gameId,
-                achievements,
-                unlockedCount,
-                allAchievements.size()
-        ));
+        return ResponseEntity.ok(
+                new PlayerAchievementsResponse(
+                        playerId,
+                        gameId.toString(),
+                        dtos,
+                        dtos.stream().filter(AchievementDto::unlocked).count(),
+                        achievements.size()
+                ));
     }
 
     @GetMapping("/{playerId}/achievements")
@@ -73,24 +69,7 @@ public class PlayerAchievementController {
             @PathVariable UUID playerId,
             Authentication authentication) {
 
-        List<PlayerAchievementProgress> progress = playerAchievementRepo.findByPlayerId(new PlayerId(playerId));
+        List<PlayerAchievementProgress> progress = useCase.getPlayerProgress(playerId);
         return ResponseEntity.ok(progress);
     }
-
-    public record AchievementDto(
-            UUID id,
-            String name,
-            String description,
-            String criteria,
-            boolean unlocked,
-            LocalDateTime unlockedAt
-    ) {}
-
-    public record PlayerAchievementsResponse(
-            UUID playerId,
-            String gameId,
-            List<AchievementDto> achievements,
-            long unlockedCount,
-            long totalCount
-    ) {}
 }

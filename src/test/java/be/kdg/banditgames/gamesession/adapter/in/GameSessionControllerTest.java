@@ -1,8 +1,7 @@
 package be.kdg.banditgames.gamesession.adapter.in;
 
-import be.kdg.banditgames.gamesession.domain.GameSession;
 import be.kdg.banditgames.gamesession.port.in.CompleteGameSessionUseCase;
-import be.kdg.banditgames.gamesession.port.out.GameSessionRepositoryPort;
+import be.kdg.banditgames.gamesession.port.out.LoadGameSessionPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -24,7 +23,7 @@ import static org.mockito.Mockito.*;
 class GameSessionControllerTest {
 
     @Mock
-    private GameSessionRepositoryPort sessionRepo;
+    private LoadGameSessionPort sessionRepo;
 
     @Mock
     private CompleteGameSessionUseCase completeSessionUseCase;

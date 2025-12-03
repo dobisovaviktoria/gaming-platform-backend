@@ -1,7 +1,7 @@
 package be.kdg.banditgames.gamesession.adapter.out;
 
 import be.kdg.banditgames.gamesession.domain.GameSession;
-import be.kdg.banditgames.gamesession.domain.SessionPlayerStats;
+import be.kdg.banditgames.gamesession.domain.valueobject.SessionPlayerStats;
 import be.kdg.banditgames.gamesession.domain.valueobject.GameSessionId;
 import be.kdg.banditgames.gamesession.domain.valueobject.GameSessionStatus;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class GameSessionJpaAdapterIntegrationTest {
 
     @Autowired
-    private GameSessionJpaAdapter gameSessionJpaAdapter;
+    private LoadGameSessionJpaAdapter gameSessionJpaAdapter;
 
     private GameSession testSession;
     private UUID player1;
@@ -53,23 +53,23 @@ class GameSessionJpaAdapterIntegrationTest {
     @Test
     void testSaveAndFindById() {
         // Act
-        Optional<GameSession> found = gameSessionJpaAdapter.findById(testSession.getId());
+        Optional<GameSession> found = gameSessionJpaAdapter.loadById(testSession.id());
         GameSession session = found.get();
 
         // Assert
         assertThat(found).isPresent();
 
-        assertThat(session.getGameId()).isEqualTo("game-123");
-        assertThat(session.getPlayerStats()).hasSize(2);
-        assertThat(session.getPlayerStats().get(player1).score()).isEqualTo(100);
-        assertThat(session.getPlayerStats().get(player2).kills()).isEqualTo(10);
+        assertThat(session.gameId()).isEqualTo("game-123");
+        assertThat(session.playerStats()).hasSize(2);
+        assertThat(session.playerStats().get(player1).score()).isEqualTo(100);
+        assertThat(session.playerStats().get(player2).kills()).isEqualTo(10);
     }
 
     @Test
     void testPlayerStatsPersistence() {
         // Act
-        GameSession session = gameSessionJpaAdapter.findById(testSession.getId()).orElseThrow();
-        Map<UUID, SessionPlayerStats> stats = session.getPlayerStats();
+        GameSession session = gameSessionJpaAdapter.loadById(testSession.id()).orElseThrow();
+        Map<UUID, SessionPlayerStats> stats = session.playerStats();
 
         // Assert
         assertThat(stats).containsKeys(player1, player2);

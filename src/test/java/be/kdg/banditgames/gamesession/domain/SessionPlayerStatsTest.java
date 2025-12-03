@@ -1,5 +1,6 @@
 package be.kdg.banditgames.gamesession.domain;
 
+import be.kdg.banditgames.gamesession.domain.valueobject.SessionPlayerStats;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

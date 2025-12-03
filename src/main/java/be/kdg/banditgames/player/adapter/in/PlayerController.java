@@ -1,14 +1,13 @@
 package be.kdg.banditgames.player.adapter.in;
 
-import be.kdg.banditgames.player.adapter.in.dto.*;
-import be.kdg.banditgames.player.domain.model.Friendship;
+import be.kdg.banditgames.player.adapter.in.response.*;
+import be.kdg.banditgames.player.domain.Friendship;
 import be.kdg.banditgames.player.domain.valueobject.*;
-import be.kdg.banditgames.player.domain.model.Player;
-import be.kdg.banditgames.player.port.in.query.GetCurrentUserQuery;
-import be.kdg.banditgames.player.port.in.PlayerCommandService;
-import be.kdg.banditgames.player.port.in.PlayerQueryService;
+import be.kdg.banditgames.player.domain.Player;
+import be.kdg.banditgames.player.port.in.FavouriteGameUseCase;
+import be.kdg.banditgames.player.port.in.FriendshipRequestUseCase;
+import be.kdg.banditgames.player.port.in.PlayerProfileUseCase;
 import be.kdg.banditgames.player.port.in.commands.*;
-import be.kdg.banditgames.player.port.in.query.GetPlayerFriendsQuery;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,29 +23,29 @@ import java.util.stream.Collectors;
 
 public class PlayerController {
 
-    private final PlayerQueryService playerQueryService;
-    private final PlayerCommandService playerCommandService;
+    private final PlayerProfileUseCase playerProfileUseCase;
+    private final FriendshipRequestUseCase friendshipRequestUseCase;
+    private final FavouriteGameUseCase favouriteGameUseCase;
     private final PlayerDTOMapper mapper;
 
-    public PlayerController(PlayerQueryService playerQueryService, PlayerCommandService playerCommandService, PlayerDTOMapper mapper) {
-        this.playerQueryService = playerQueryService;
-        this.playerCommandService = playerCommandService;
+    public PlayerController(PlayerProfileUseCase playerProfileUseCase, FriendshipRequestUseCase friendshipRequestUseCase, PlayerDTOMapper mapper, FavouriteGameUseCase favouriteGameUseCase) {
+        this.playerProfileUseCase = playerProfileUseCase;
+        this.friendshipRequestUseCase = friendshipRequestUseCase;
+        this.favouriteGameUseCase = favouriteGameUseCase;
         this.mapper = mapper;
     }
 
     @GetMapping("/current")
     public ResponseEntity<PlayerProfileResponse> getCurrentPlayer(@AuthenticationPrincipal Jwt jwt) {
-        Player player = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+        Player player = playerProfileUseCase.currentPlayer(extractUserCommand(jwt));
         return ResponseEntity.ok(mapper.toProfileResponse(player));
     }
 
-
-
     @GetMapping
     public ResponseEntity<List<PlayerSearchResponse>> getAllPlayersList(@AuthenticationPrincipal Jwt jwt) {
-        Player me = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+        Player me = playerProfileUseCase.currentPlayer(extractUserCommand(jwt));
 
-        List<PlayerWithStatus> results = playerQueryService.getAllPlayersWithStatus(me.getId());
+        List<PlayerWithStatus> results = playerProfileUseCase.allPlayersWithStatus(me.id());
 
         List<PlayerSearchResponse> response = results.stream()
                 .map(mapper::toSearchResponse)
@@ -58,17 +57,15 @@ public class PlayerController {
     @GetMapping("/{playerId}")
     public ResponseEntity<PlayerBasicInfoResponse> getPlayerProfile(
             @PathVariable String playerId) {
-        Player player = playerQueryService.getPlayerProfile(PlayerId.fromString(playerId));
+        Player player = playerProfileUseCase.playerProfile(PlayerId.fromString(playerId));
         return ResponseEntity.ok(mapper.toBasicResponse(player));
     }
 
     @GetMapping("/friends")
     public ResponseEntity<List<PlayerBasicInfoResponse>> getFriendsList(@AuthenticationPrincipal Jwt jwt) {
-        Player me = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+        Player me = playerProfileUseCase.currentPlayer(extractUserCommand(jwt));
 
-        List<Player> friends = playerQueryService.getPlayerFriends(
-                new GetPlayerFriendsQuery(me.getId())
-        );
+        List<Player> friends = playerProfileUseCase.playerFriends(me.id());
 
         return ResponseEntity.ok(friends.stream()
                 .map(mapper::toBasicResponse)
@@ -80,23 +77,23 @@ public class PlayerController {
             @PathVariable String playerId,
             @AuthenticationPrincipal Jwt jwt) {
 
-        Player me = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+        Player me = playerProfileUseCase.currentPlayer(extractUserCommand(jwt));
 
-        Friendship friendship = playerCommandService.sendFriendRequest(
-                new SendFriendRequestCommand(me.getId(), PlayerId.fromString(playerId))
+        Friendship friendship = friendshipRequestUseCase.sendFriendRequest(
+                new SendFriendRequestCommand(me.id(), PlayerId.fromString(playerId))
         );
         return ResponseEntity.ok(mapper.toFriendshipResponse(friendship));
     }
 
     @GetMapping("/requests")
     public ResponseEntity<List<FriendRequestResponse>> getPendingRequests(@AuthenticationPrincipal Jwt jwt) {
-        Player me = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+        Player me = playerProfileUseCase.currentPlayer(extractUserCommand(jwt));
 
-        List<Friendship> requests = playerQueryService.getPendingFriendRequests(me.getId());
+        List<Friendship> requests = playerProfileUseCase.pendingFriendRequests(me.id());
 
         List<FriendRequestResponse> response = requests.stream()
                 .map(friendship -> {
-                    Player requester = playerQueryService.getPlayerProfile(friendship.getRequesterId());
+                    Player requester = playerProfileUseCase.playerProfile(friendship.requesterId());
                     return mapper.toRequestResponse(friendship, requester);
                 })
                 .collect(Collectors.toList());
@@ -104,19 +101,17 @@ public class PlayerController {
         return ResponseEntity.ok(response);
     }
 
-
-
     @PostMapping("/friends/{friendshipId}/accept")
     public ResponseEntity<FriendshipResponse> acceptFriendRequest(
             @PathVariable String friendshipId,
             @AuthenticationPrincipal Jwt jwt) {
 
-        Player me = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+        Player me = playerProfileUseCase.currentPlayer(extractUserCommand(jwt));
 
-        Friendship friendship = playerCommandService.acceptFriendRequest(
+        Friendship friendship = friendshipRequestUseCase.acceptFriendRequest(
                 new AcceptFriendRequestCommand(
                         FriendshipId.fromString(friendshipId),
-                        me.getId()
+                        me.id()
                 )
         );
         return ResponseEntity.ok(mapper.toFriendshipResponse(friendship));
@@ -127,12 +122,12 @@ public class PlayerController {
             @PathVariable String friendshipId,
             @AuthenticationPrincipal Jwt jwt) {
 
-        Player me = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+        Player me = playerProfileUseCase.currentPlayer(extractUserCommand(jwt));
 
-        Friendship friendship = playerCommandService.rejectFriendRequest(
+        Friendship friendship = friendshipRequestUseCase.rejectFriendRequest(
                 new RejectFriendRequestCommand(
                         FriendshipId.fromString(friendshipId),
-                        me.getId()
+                        me.id()
                 )
         );
         return ResponseEntity.ok(mapper.toFriendshipResponse(friendship));
@@ -143,10 +138,10 @@ public class PlayerController {
             @PathVariable String playerId,
             @AuthenticationPrincipal Jwt jwt) {
 
-        Player me = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+        Player me = playerProfileUseCase.currentPlayer(extractUserCommand(jwt));
 
-        Friendship friendship = playerCommandService.blockPlayer(
-                new BlockPlayerCommand(me.getId(), PlayerId.fromString(playerId))
+        Friendship friendship = friendshipRequestUseCase.blockPlayer(
+                new BlockPlayerCommand(me.id(), PlayerId.fromString(playerId))
         );
         return ResponseEntity.ok(mapper.toFriendshipResponse(friendship));
     }
@@ -157,10 +152,10 @@ public class PlayerController {
             @AuthenticationPrincipal Jwt jwt) {
 
 
-        Player me = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+        Player me = playerProfileUseCase.currentPlayer(extractUserCommand(jwt));
 
-        playerCommandService.addFavoriteGame(
-                new AddFavoriteGameCommand(me.getId(), GameId.fromString(gameId))
+        favouriteGameUseCase.addFavoriteGame(
+                new AddFavoriteGameCommand(me.id(), GameId.fromString(gameId))
         );
 
         return ResponseEntity.ok().build();
@@ -171,21 +166,21 @@ public class PlayerController {
             @PathVariable String gameId,
             @AuthenticationPrincipal Jwt jwt) {
 
-        Player me = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+        Player me = playerProfileUseCase.currentPlayer(extractUserCommand(jwt));
 
-        playerCommandService.removeFavoriteGame(
-                new RemoveFavoriteGameCommand(me.getId(), GameId.fromString(gameId))
+        favouriteGameUseCase.removeFavoriteGame(
+                new RemoveFavoriteGameCommand(me.id(), GameId.fromString(gameId))
         );
 
         return ResponseEntity.ok().build();
     }
 
-    private GetCurrentUserQuery extractUserCommand(Jwt jwt) {
+    private GetCurrentUserCommand extractUserCommand(Jwt jwt) {
         String username = jwt.getClaimAsString("preferred_username");
         if (username == null) {
             username = jwt.getClaimAsString("name");
         }
-        return new GetCurrentUserQuery(
+        return new GetCurrentUserCommand(
                 jwt.getClaimAsString("sub"),
                 jwt.getClaimAsString("email"),
                 username

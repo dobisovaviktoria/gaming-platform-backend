@@ -1,7 +1,14 @@
 package be.kdg.banditgames.player.adapter.out;
 
-import be.kdg.banditgames.player.domain.model.Friendship;
-import be.kdg.banditgames.player.domain.model.Player;
+import be.kdg.banditgames.player.adapter.out.friendship.FriendshipJpaEntity;
+import be.kdg.banditgames.player.adapter.out.friendship.FriendshipEntityMapper;
+import be.kdg.banditgames.player.adapter.out.friendship.FriendshipJpaRepository;
+import be.kdg.banditgames.player.adapter.out.player.PlayerJpaAdapter;
+import be.kdg.banditgames.player.adapter.out.player.PlayerEntity;
+import be.kdg.banditgames.player.adapter.out.player.PlayerEntityMapper;
+import be.kdg.banditgames.player.adapter.out.player.PlayerRepository;
+import be.kdg.banditgames.player.domain.Friendship;
+import be.kdg.banditgames.player.domain.Player;
 import be.kdg.banditgames.player.domain.valueobject.*;
 import org.junit.jupiter.api.Test;
 
@@ -16,14 +23,14 @@ import static org.mockito.Mockito.*;
 class PlayerJpaAdapterTest {
 
     private final PlayerRepository playerRepo = mock(PlayerRepository.class);
-    private final FriendshipRepository friendshipRepo = mock(FriendshipRepository.class);
+    private final FriendshipJpaRepository friendshipRepo = mock(FriendshipJpaRepository.class);
     private final PlayerEntityMapper playerMapper = new PlayerEntityMapper();
     private final FriendshipEntityMapper friendshipMapper = new FriendshipEntityMapper();
 
     private final PlayerJpaAdapter adapter = new PlayerJpaAdapter(playerRepo, friendshipRepo, playerMapper, friendshipMapper);
 
     @Test
-    void loadByAuthIdShouldReturnPlayerIfExists() {
+    void findByAuthIdShouldReturnPlayerIfExists() {
         // Arrange
         String authId = "auth1";
         PlayerEntity entity = new PlayerEntity();
@@ -35,11 +42,11 @@ class PlayerJpaAdapterTest {
         when(playerRepo.findByAuthId(authId)).thenReturn(Optional.of(entity));
 
         // Act
-        Optional<Player> result = adapter.loadByAuthId(authId);
+        Optional<Player> result = adapter.findByAuthId(authId);
 
         // Assert
         assertThat(result).isPresent();
-        assertThat(result.get().getUsername().value()).isEqualTo("user");
+        assertThat(result.get().username().value()).isEqualTo("user");
     }
 
     @Test
@@ -48,7 +55,7 @@ class PlayerJpaAdapterTest {
         UUID id1 = UUID.randomUUID();
         UUID id2 = UUID.randomUUID();
 
-        FriendshipEntity entity = new FriendshipEntity();
+        FriendshipJpaEntity entity = new FriendshipJpaEntity();
         entity.setId(UUID.randomUUID());
         entity.setRequesterId(id1);
         entity.setRecipientId(id2);
@@ -58,11 +65,11 @@ class PlayerJpaAdapterTest {
         when(friendshipRepo.findByRequesterIdOrRecipientId(id1, id2)).thenReturn(List.of(entity));
 
         // Act
-        Optional<Friendship> result = adapter.findExistingFriendship(new PlayerId(id1), new PlayerId(id2));
+        Optional<Friendship> result = adapter.loadExistingFriendship(new PlayerId(id1), new PlayerId(id2));
 
         // Assert
         assertThat(result).isPresent();
-        assertThat(result.get().getRequesterId().value()).isEqualTo(id1);
+        assertThat(result.get().requesterId().value()).isEqualTo(id1);
     }
 
     @Test

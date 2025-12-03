@@ -1,5 +1,6 @@
-package be.kdg.banditgames.game.domain.valueObject;
+package be.kdg.banditgames.game.domain.valueobject;
 
+import be.kdg.banditgames.player.domain.PlayerGameStats;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -54,20 +55,11 @@ public class AchievementCriteria {
         }
     }
 
-    public CriteriaType getType() {
+    public CriteriaType type() {
         return type;
     }
 
-    public int getThreshold() {
+    public int threshold() {
         return threshold;
-    }
-
-    public enum CriteriaType {
-        WINS_COUNT,
-        GAMES_PLAYED,
-        SCORE_THRESHOLD,
-        KILLS_COUNT,
-        WIN_STREAK,
-        PERFECT_GAME
     }
 }
