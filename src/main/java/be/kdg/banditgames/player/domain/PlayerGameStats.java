@@ -38,7 +38,7 @@ public class PlayerGameStats {
 
     public PlayerGameStats withWin(PlayerId playerId, GameId gameId, int score, int kills, boolean isPerfect) {
         return new PlayerGameStats(
-                UUID.randomUUID(),
+                this.id,
                 playerId,
                 gameId,
                 wins + 1,
@@ -54,7 +54,7 @@ public class PlayerGameStats {
 
     public PlayerGameStats withLoss(PlayerId playerId, GameId gameId) {
         return new PlayerGameStats(
-                UUID.randomUUID(),
+                this.id,
                 playerId,
                 gameId,
                 wins,
@@ -70,7 +70,7 @@ public class PlayerGameStats {
 
     public PlayerGameStats withDraw(PlayerId playerId, GameId gameId) {
         return new PlayerGameStats(
-                UUID.randomUUID(),
+                this.id,
                 playerId,
                 gameId,
                 wins,

@@ -10,7 +10,6 @@ import java.util.UUID;
 public class PlayerStatsEntity {
 
     @Id
-    @GeneratedValue
     private UUID id;
 
     @Column(name = "player_id", nullable = false)

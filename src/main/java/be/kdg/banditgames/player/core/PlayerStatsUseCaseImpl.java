@@ -2,14 +2,11 @@ package be.kdg.banditgames.player.core;
 
 import be.kdg.banditgames.game.port.in.EvaluateAchievementsCommand;
 import be.kdg.banditgames.game.port.in.EvaluateAchievementsUseCase;
+import be.kdg.banditgames.messaging.GameCompletionMessage;
 import be.kdg.banditgames.player.domain.PlayerGameStats;
 import be.kdg.banditgames.player.domain.valueobject.GameId;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 import be.kdg.banditgames.player.port.in.PlayerStatsUseCase;
-import be.kdg.banditgames.player.port.in.commands.RecordDrawCommand;
-import be.kdg.banditgames.player.port.in.commands.RecordLossCommand;
-import be.kdg.banditgames.player.port.in.commands.RecordWinCommand;
-import be.kdg.banditgames.player.port.in.commands.UpdatePlayerStatsCommand;
 import be.kdg.banditgames.player.port.out.LoadPlayerStatsPort;
 import be.kdg.banditgames.player.port.out.SavePlayerStatsPort;
 import org.springframework.stereotype.Service;
@@ -34,53 +31,49 @@ public class PlayerStatsUseCaseImpl implements PlayerStatsUseCase {
     }
 
     @Override
-    public void recordWin(RecordWinCommand command) {
-        var playerId = new PlayerId(command.playerId());
-        var gameId = new GameId(UUID.fromString(command.gameId()));
-        var stats = loadStatsPort.findStats(command.playerId(), command.gameId());
+    public void recordGameCompletion(GameCompletionMessage message) {
+        UUID gameId = UUID.fromString(message.gameId());
 
-        stats = stats.withWin(playerId, gameId, command.score(), command.kills(), command.perfect());
-        saveStatsPort.save(stats);
+        if (message.isDraw()) {
+            UUID playerXId = UUID.fromString(message.playerXId());
+            UUID playerOId = UUID.fromString(message.playerOId());
+
+            PlayerGameStats statsX = loadStatsPort.findStats(playerXId, gameId.toString());
+            PlayerGameStats updatedX = statsX.withDraw(PlayerId.fromString(playerXId.toString()), GameId.fromString(gameId.toString()));
+            saveStatsPort.save(updatedX);
+
+            PlayerGameStats statsO = loadStatsPort.findStats(playerOId, gameId.toString());
+            PlayerGameStats updatedO = statsO.withDraw(PlayerId.fromString(playerOId.toString()), GameId.fromString(gameId.toString()));
+            saveStatsPort.save(updatedO);
+
+        } else if (message.winnerId() != null && message.loserId() != null) {
+            UUID winnerId = UUID.fromString(message.winnerId());
+            UUID loserId = UUID.fromString(message.loserId());
+
+            // Winner
+            PlayerGameStats winnerStats = loadStatsPort.findStats(winnerId, gameId.toString());
+            PlayerGameStats updatedWinner = winnerStats.withWin(
+                    PlayerId.fromString(winnerId.toString()),
+                    GameId.fromString(gameId.toString()),
+                    (Integer) message.winnerStats().get("score"),
+                    (Integer) message.winnerStats().get("kills"),
+                    (Boolean) message.winnerStats().get("isPerfect")
+            );
+            saveStatsPort.save(updatedWinner);
+
+            evaluateAchievements.evaluateAchievements(
+                    new EvaluateAchievementsCommand(winnerId, gameId, updatedWinner)
+            );
+
+            // Loser
+            PlayerGameStats loserStats = loadStatsPort.findStats(loserId, gameId.toString());
+            PlayerGameStats updatedLoser = loserStats.withLoss(
+                    PlayerId.fromString(loserId.toString()),
+                    GameId.fromString(gameId.toString())
+            );
+            saveStatsPort.save(updatedLoser);
+        }
     }
-
-    @Override
-    public void recordLoss(RecordLossCommand command) {
-        var playerId = new PlayerId(command.playerId());
-        var gameId = new GameId(UUID.fromString(command.gameId()));
-        var stats = loadStatsPort.findStats(command.playerId(), command.gameId());
-
-        stats = stats.withLoss(playerId, gameId);
-        saveStatsPort.save(stats);
-    }
-
-    @Override
-    public void recordDraw(RecordDrawCommand command) {
-        var playerId = new PlayerId(command.playerId());
-        var gameId = new GameId(UUID.fromString(command.gameId()));
-        var stats = loadStatsPort.findStats(command.playerId(), command.gameId());
-
-        stats = stats.withDraw(playerId, gameId);
-        saveStatsPort.save(stats);
-    }
-
-    @Override
-    public void recordGameResult(UpdatePlayerStatsCommand command) {
-        PlayerId playerId = PlayerId.fromString(command.playerId().toString());
-        GameId gameId = GameId.fromString(command.gameId());
-        PlayerGameStats currentStats = loadStatsPort.findStats(command.playerId(), command.gameId());
-
-        PlayerGameStats updatedStats = currentStats.withWin(playerId, gameId, command.score(), command.kills(), command.isPerfect());
-
-        saveStatsPort.save(updatedStats);
-
-        EvaluateAchievementsCommand evalCommand = new EvaluateAchievementsCommand(
-                command.playerId(),
-                java.util.UUID.fromString(command.gameId()),
-                updatedStats
-        );
-        evaluateAchievements.evaluateAchievements(evalCommand);
-    }
-
 
     @Override
     public PlayerGameStats getStats(UUID playerId, String gameId) {
