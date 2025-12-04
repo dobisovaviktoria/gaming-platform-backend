@@ -44,10 +44,15 @@ package-job:
   script:
     - echo "Building Docker image with commit SHA $CI_COMMIT_SHORT_SHA"
     - ./mvnw spring-boot:build-image -Dspring-boot.build-image.imageName=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
-    - echo "Authenticating to GitLab Container Registry"
-    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
-    - echo "Tagging and pushing image"
-    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE:latest
-    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
-    - docker push $CI_REGISTRY_IMAGE:latest
-    - echo "Pushed $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA and $CI_REGISTRY_IMAGE:latest"
+    - |
+      if [ "$CI_COMMIT_BRANCH" == "ci-cd-pipeline" ]; then
+        echo "Authenticating to GitLab Container Registry"
+        echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+        echo "Tagging and pushing image"
+        docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE:latest
+        docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+        docker push $CI_REGISTRY_IMAGE:latest
+        echo "Pushed $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA and $CI_REGISTRY_IMAGE:latest"
+      else
+        echo "Build validated - skipping push (not on main branch)"
+      fi
