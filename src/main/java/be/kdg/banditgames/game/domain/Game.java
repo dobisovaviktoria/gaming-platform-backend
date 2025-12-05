@@ -1,7 +1,10 @@
 package be.kdg.banditgames.game.domain;
 
-import be.kdg.banditgames.game.domain.valueObject.GameId;
-import be.kdg.banditgames.game.domain.valueObject.OwnerId;
+import be.kdg.banditgames.game.domain.exceptions.InvalidPlayerNumberException;
+import be.kdg.banditgames.game.domain.valueobject.GameId;
+import be.kdg.banditgames.game.domain.valueobject.OwnerId;
+
+import java.util.Objects;
 
 public class Game {
     private final GameId id;
@@ -13,52 +16,61 @@ public class Game {
     private final String rules;
     private final int maxPlayers;
     
-    public Game(GameId id, OwnerId owner, String name, String url, String pictureUrl, String description, String rules, int maxPlayers) {
-        this.id = id;
-        this.owner = owner;
-        this.name = name;
-        this.url = url;
+    private Game(GameId id, OwnerId owner, String name, String url, String pictureUrl, String description, String rules, int maxPlayers) {
+        this.id = Objects.requireNonNull(id, "ID cannot be null");
+        this.owner = Objects.requireNonNull(owner, "Game has to have an owner");
+        this.name = Objects.requireNonNull(name, "Game needs to have a name");
+        this.url = Objects.requireNonNull(url, "Game needs to have a url");
         this.pictureUrl = pictureUrl;
         this.description = description;
         this.rules = rules;
-        this.maxPlayers = maxPlayers;
+        this.maxPlayers = validateMaxPlayers(maxPlayers);
     }
 
-    public static Game createGame(OwnerId owner, String name, String url, String pictureUrl, String description, String rules, int maxPlayers){
+    public static Game create(OwnerId owner, String name, String url, String pictureUrl, String description, String rules, int maxPlayers){
         return new Game(GameId.generate(), owner, name, url, pictureUrl, description, rules, maxPlayers);
     }
-    
-    // Getters
 
-    public GameId getId() {
+    public static Game retrieve(GameId id, OwnerId owner, String name, String url, String pictureUrl, String description, String rules, int maxPlayers){
+        return new Game(id, owner, name, url, pictureUrl, description, rules, maxPlayers);
+    }
+
+    private int validateMaxPlayers(int maxPlayers) {
+        if (maxPlayers < 1) {
+            throw new InvalidPlayerNumberException("Number of players must be greater than 0");
+        }
+        return maxPlayers;
+    }
+
+    public GameId id() {
         return id;
     }
 
-    public OwnerId getOwner() {
+    public OwnerId owner() {
         return owner;
     }
 
-    public String getName() {
+    public String name() {
         return name;
     }
 
-    public String getUrl() {
+    public String url() {
         return url;
     }
 
-    public String getPictureUrl() {
+    public String pictureUrl() {
         return pictureUrl;
     }
 
-    public String getDescription() {
+    public String description() {
         return description;
     }
 
-    public String getRules() {
+    public String rules() {
         return rules;
     }
 
-    public int getMaxPlayers() {
+    public int maxPlayers() {
         return maxPlayers;
     }
 }

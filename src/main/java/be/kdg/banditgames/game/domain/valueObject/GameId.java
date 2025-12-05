@@ -1,4 +1,4 @@
-package be.kdg.banditgames.game.domain.valueObject;
+package be.kdg.banditgames.game.domain.valueobject;
 
 import java.util.UUID;
 
