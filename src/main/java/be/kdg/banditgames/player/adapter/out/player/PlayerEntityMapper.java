@@ -2,7 +2,7 @@ package be.kdg.banditgames.player.adapter.out.player;
 
 import be.kdg.banditgames.player.domain.Player;
 import be.kdg.banditgames.player.domain.valueobject.Email;
-import be.kdg.banditgames.player.domain.valueobject.GameId;
+import be.kdg.banditgames.game.domain.valueobject.GameId;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 import be.kdg.banditgames.player.domain.valueobject.Username;
 import org.springframework.stereotype.Component;
@@ -39,7 +39,7 @@ public class PlayerEntityMapper {
         entity.setEmail(player.email().value());
         entity.setCreatedAt(player.createdAt());
         entity.setFavoriteGameIds(player.favoriteGames()
-                .stream().map(GameId::value)
+                .stream().map(GameId::id)
                 .collect(Collectors.toList()));
 
         return entity;

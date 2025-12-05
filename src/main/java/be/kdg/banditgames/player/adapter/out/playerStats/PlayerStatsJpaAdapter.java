@@ -1,6 +1,6 @@
 package be.kdg.banditgames.player.adapter.out.playerStats;
 
-import be.kdg.banditgames.player.domain.valueobject.GameId;
+import be.kdg.banditgames.game.domain.valueobject.GameId;
 import be.kdg.banditgames.player.domain.PlayerGameStats;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 import be.kdg.banditgames.player.port.out.LoadPlayerStatsPort;

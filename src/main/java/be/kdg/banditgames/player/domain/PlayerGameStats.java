@@ -1,6 +1,6 @@
 package be.kdg.banditgames.player.domain;
 
-import be.kdg.banditgames.player.domain.valueobject.GameId;
+import be.kdg.banditgames.game.domain.valueobject.GameId;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 
 import java.util.UUID;

@@ -4,7 +4,7 @@ import be.kdg.banditgames.game.port.in.EvaluateAchievementsCommand;
 import be.kdg.banditgames.game.port.in.EvaluateAchievementsUseCase;
 import be.kdg.banditgames.messaging.GameCompletionMessage;
 import be.kdg.banditgames.player.domain.PlayerGameStats;
-import be.kdg.banditgames.player.domain.valueobject.GameId;
+import be.kdg.banditgames.game.domain.valueobject.GameId;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 import be.kdg.banditgames.player.port.in.PlayerStatsUseCase;
 import be.kdg.banditgames.player.port.out.LoadPlayerStatsPort;

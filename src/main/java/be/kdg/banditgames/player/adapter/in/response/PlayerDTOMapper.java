@@ -2,7 +2,7 @@ package be.kdg.banditgames.player.adapter.in.response;
 
 import be.kdg.banditgames.player.domain.Friendship;
 import be.kdg.banditgames.player.domain.Player;
-import be.kdg.banditgames.player.domain.valueobject.GameId;
+import be.kdg.banditgames.game.domain.valueobject.GameId;
 import be.kdg.banditgames.player.domain.valueobject.PlayerWithStatus;
 import org.springframework.stereotype.Component;
 

@@ -2,7 +2,7 @@ package be.kdg.banditgames.player.adapter.out.player;
 
 import be.kdg.banditgames.player.domain.exceptions.PlayerNotFoundException;
 import be.kdg.banditgames.player.domain.Player;
-import be.kdg.banditgames.player.domain.valueobject.GameId;
+import be.kdg.banditgames.game.domain.valueobject.GameId;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 import be.kdg.banditgames.player.port.out.LoadPlayerPort;
 import be.kdg.banditgames.player.port.out.SavePlayerPort;
@@ -60,7 +60,7 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
 
         existingEntity.setFavoriteGameIds(
                 player.favoriteGames().stream()
-                        .map(GameId::value)
+                        .map(GameId::id)
                         .collect(Collectors.toList())
         );
 
