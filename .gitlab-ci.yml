@@ -28,14 +28,16 @@ test-job:
   stage: test
   artifacts:
     reports:
-      junit: target/surefire-reports/TEST-*.xml
+      junit:
+        - target/surefire-reports/TEST-*.xml
+        - target/failsafe-reports/TEST-*.xml
   services:
     - name: docker:27-dind
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   script:
-    - ./mvnw test
+    - ./mvnw verify
 
 package-job:
   stage: package
@@ -61,3 +63,6 @@ package-job:
       else
         echo "Build validated - skipping push (not on main branch)"
       fi
+
+include:
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
