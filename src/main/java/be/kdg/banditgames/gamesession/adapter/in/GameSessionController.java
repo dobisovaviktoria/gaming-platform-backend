@@ -1,57 +1,51 @@
 package be.kdg.banditgames.gamesession.adapter.in;
 
-import be.kdg.banditgames.gamesession.domain.GameSession;
+import be.kdg.banditgames.gamesession.adapter.in.request.CompleteSessionRequest;
+import be.kdg.banditgames.gamesession.adapter.in.request.CreateSessionRequest;
+import be.kdg.banditgames.gamesession.adapter.in.response.CreateSessionResponse;
+import be.kdg.banditgames.gamesession.port.in.CompleteGameSessionCommand;
+import be.kdg.banditgames.gamesession.port.in.CreateGameSessionCommand;
+import be.kdg.banditgames.gamesession.port.in.CreateGameSessionUseCase;
 import be.kdg.banditgames.gamesession.port.in.CompleteGameSessionUseCase;
-import be.kdg.banditgames.gamesession.port.out.GameSessionRepositoryPort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/sessions")
 @PreAuthorize("hasAnyRole('player', 'developer')")
-
 public class GameSessionController {
 
-    private final GameSessionRepositoryPort sessionRepo;
+    private final CreateGameSessionUseCase createSessionUseCase;
     private final CompleteGameSessionUseCase completeSessionUseCase;
 
-    public GameSessionController(GameSessionRepositoryPort sessionRepo,
+    public GameSessionController(CreateGameSessionUseCase createSessionUseCase,
                                  CompleteGameSessionUseCase completeSessionUseCase) {
-        this.sessionRepo = sessionRepo;
+        this.createSessionUseCase = createSessionUseCase;
         this.completeSessionUseCase = completeSessionUseCase;
     }
 
     @PostMapping
-    public ResponseEntity<CreateSessionResponse> createSession(
-            @RequestBody CreateSessionRequest request,
-            Authentication authentication) {
-
-        GameSession session = GameSession.create(request.gameId(), request.playerIds());
-        GameSession saved = sessionRepo.save(session);
+    public ResponseEntity<CreateSessionResponse> createSession(@RequestBody CreateSessionRequest request) {
+        var command = new CreateGameSessionCommand(request.gameId(), request.playerIds());
+        var session = createSessionUseCase.createSession(command);
 
         return ResponseEntity.ok(new CreateSessionResponse(
-                saved.getId().value(),
-                saved.getGameId(),
-                saved.getPlayerIds()
+                session.id().value(),
+                session.gameId(),
+                session.playerIds()
         ));
     }
 
     @PostMapping("/{sessionId}/complete")
     public ResponseEntity<Void> completeSession(
-            @PathVariable UUID sessionId,
-            @RequestBody CompleteSessionRequest request,
-            Authentication authentication) {
-
-        completeSessionUseCase.completeSession(sessionId, request.winnerId());
+            @PathVariable String sessionId,
+            @RequestBody CompleteSessionRequest request) {
+        var command = new CompleteGameSessionCommand(
+                java.util.UUID.fromString(sessionId),
+                request.winnerId()
+        );
+        completeSessionUseCase.completeSession(command);
         return ResponseEntity.ok().build();
     }
-
-    public record CreateSessionRequest(String gameId, List<UUID> playerIds) {}
-    public record CreateSessionResponse(UUID sessionId, String gameId, List<UUID> playerIds) {}
-    public record CompleteSessionRequest(UUID winnerId) {}
 }

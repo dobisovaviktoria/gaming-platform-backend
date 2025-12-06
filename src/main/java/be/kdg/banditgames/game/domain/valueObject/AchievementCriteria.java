@@ -1,5 +1,6 @@
-package be.kdg.banditgames.game.domain.valueObject;
+package be.kdg.banditgames.game.domain.valueobject;
 
+import be.kdg.banditgames.player.domain.PlayerGameStats;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,7 +21,11 @@ public class AchievementCriteria {
     public static AchievementCriteria fromJson(String json) {
         try {
             JsonNode node = mapper.readTree(json);
-            CriteriaType type = CriteriaType.valueOf(node.get("type").asText());
+            JsonNode typeNode = node.get("type");
+            if (typeNode == null) {
+                throw new IllegalArgumentException("Missing 'type' field in criteria JSON: " + json);
+            }
+            CriteriaType type = CriteriaType.valueOf(typeNode.asText());
             int threshold = node.has("threshold") ? node.get("threshold").asInt() : 0;
             return new AchievementCriteria(type, threshold, node);
         } catch (JsonProcessingException e) {
@@ -50,20 +55,11 @@ public class AchievementCriteria {
         }
     }
 
-    public CriteriaType getType() {
+    public CriteriaType type() {
         return type;
     }
 
-    public int getThreshold() {
+    public int threshold() {
         return threshold;
-    }
-
-    public enum CriteriaType {
-        WINS_COUNT,
-        GAMES_PLAYED,
-        SCORE_THRESHOLD,
-        KILLS_COUNT,
-        WIN_STREAK,
-        PERFECT_GAME
     }
 }

@@ -5,5 +5,5 @@ import java.util.UUID;
 public record AchievementUnlockedEvent(
         UUID playerId,
         UUID achievementId,
-        String gameId
+        UUID gameId
 ) {}
