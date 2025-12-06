@@ -52,7 +52,7 @@ package-job:
     - echo "Building Docker image with commit SHA $CI_COMMIT_SHORT_SHA"
     - ./mvnw spring-boot:build-image -Dspring-boot.build-image.imageName=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
     - |
-      if [ "$CI_COMMIT_BRANCH" == "ci-cd-pipeline" ]; then
+      if [ "$CI_COMMIT_BRANCH" == "main" ]; then
         echo "Authenticating to GitLab Container Registry"
         echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
         echo "Tagging and pushing image"
