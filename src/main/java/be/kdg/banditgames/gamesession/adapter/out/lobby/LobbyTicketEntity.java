@@ -17,7 +17,7 @@ public class LobbyTicketEntity {
     @Column(nullable = false) private UUID playerId;
     @Column(nullable = false) private LocalDateTime joinedAt;
 
-    protected LobbyTicketEntity() {}
+    public LobbyTicketEntity() {}
 
     public LobbyTicketEntity(UUID id, UUID gameId, UUID playerId, LocalDateTime joinedAt) {
         this.id = id;

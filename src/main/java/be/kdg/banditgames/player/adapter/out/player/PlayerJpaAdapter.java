@@ -10,49 +10,50 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component
 public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
 
-    private final PlayerRepository playerRepository;
+    private final PlayerJpaRepository playerJpaRepository;
     private final PlayerEntityMapper playerEntityMapper;
 
-    public PlayerJpaAdapter(PlayerRepository playerRepository, PlayerEntityMapper playerEntityMapper) {
-        this.playerRepository = playerRepository;
+    public PlayerJpaAdapter(PlayerJpaRepository playerJpaRepository, PlayerEntityMapper playerEntityMapper) {
+        this.playerJpaRepository = playerJpaRepository;
         this.playerEntityMapper = playerEntityMapper;
     }
 
     @Override
     public Optional<Player> findByAuthId(String authId) {
-        return playerRepository.findByAuthId(authId)
+        return playerJpaRepository.findByIdWithFavorites(UUID.fromString(authId))
                 .map(playerEntityMapper::toDomain);
     }
 
     @Override
     public Optional<Player> findByPlayerId(PlayerId playerId) {
-        return playerRepository.findById(playerId.value())
+        return playerJpaRepository.findByIdWithFavorites(playerId.value())
                 .map(playerEntityMapper::toDomain);
     }
 
     @Override
     public Player savePlayer(Player player, String authId) {
-        PlayerEntity entity = playerEntityMapper.toEntity(player);
+        PlayerJpaEntity entity = playerEntityMapper.toEntity(player);
         entity.setAuthId(authId);
-        PlayerEntity savedEntity = playerRepository.save(entity);
+        PlayerJpaEntity savedEntity = playerJpaRepository.save(entity);
         return playerEntityMapper.toDomain(savedEntity);
     }
 
     @Override
     public List<Player> findAllPlayers() {
-        return playerRepository.findAll().stream()
+        return playerJpaRepository.findAllWithFavourites().stream()
                 .map(playerEntityMapper::toDomain)
                 .collect(Collectors.toList());
     }
 
     @Override
     public void updatePlayer(Player player) {
-        PlayerEntity existingEntity = playerRepository.findById(player.id().value())
+        PlayerJpaEntity existingEntity = playerJpaRepository.findByIdWithFavorites(player.id().value())
                 .orElseThrow(() -> new PlayerNotFoundException(player.id()));
 
         existingEntity.setUsername(player.username().value());
@@ -64,11 +65,11 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
                         .collect(Collectors.toList())
         );
 
-        playerRepository.save(existingEntity);
+        playerJpaRepository.save(existingEntity);
     }
 
     @Override
     public boolean existsPlayerWithId(PlayerId playerId) {
-        return playerRepository.existsById(playerId.value());
+        return playerJpaRepository.existsById(playerId.value());
     }
 }

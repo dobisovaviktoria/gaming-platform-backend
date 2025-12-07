@@ -42,7 +42,7 @@ public class PlayerStatsEntity {
     @Column(nullable = false)
     private int perfectGames = 0;
 
-    protected PlayerStatsEntity() {}
+    public PlayerStatsEntity() {}
 
     public PlayerStatsEntity(UUID id, UUID playerId, String gameId, int wins, int losses, int draws, int gamesPlayed, int totalScore, int totalKills, int currentWinStreak, int perfectGames) {
         this.id = id;
@@ -60,6 +60,10 @@ public class PlayerStatsEntity {
 
     public UUID getId() {
         return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
     }
 
     public UUID getPlayerId() {

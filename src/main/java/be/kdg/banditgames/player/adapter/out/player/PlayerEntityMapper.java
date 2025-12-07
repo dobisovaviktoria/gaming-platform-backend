@@ -12,15 +12,15 @@ import java.util.stream.Collectors;
 @Component
 public class PlayerEntityMapper {
 
-    public Player toDomain(PlayerEntity entity) {
+    public Player toDomain(PlayerJpaEntity entity) {
         if (entity == null) {
             return null;
         }
 
         return Player.retrieve(
-                new PlayerId(entity.getId()),
-                new Username(entity.getUsername()),
-                new Email(entity.getEmail()),
+                PlayerId.fromString(entity.getId().toString()),
+                new Username(entity.getUsername().trim()),
+                new Email(entity.getEmail().trim()),
                 entity.getCreatedAt(),
                 entity.getFavoriteGameIds().stream()
                         .map(GameId::new) // Convert UUID -> GameId
@@ -28,12 +28,12 @@ public class PlayerEntityMapper {
         );
     }
 
-    public PlayerEntity toEntity(Player player) {
+    public PlayerJpaEntity toEntity(Player player) {
         if (player == null) {
             return null;
         }
 
-        PlayerEntity entity = new PlayerEntity();
+        PlayerJpaEntity entity = new PlayerJpaEntity();
         entity.setId(player.id().value());
         entity.setUsername(player.username().value());
         entity.setEmail(player.email().value());

@@ -32,7 +32,7 @@ public class GameSessionEntity {
     @Column(nullable = false)
     private GameSessionStatus status;
 
-    protected GameSessionEntity() {}
+    public GameSessionEntity() {}
 
     public UUID getId() {
         return id;
