@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component
@@ -26,7 +25,7 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
 
     @Override
     public Optional<Player> findByAuthId(String authId) {
-        return playerJpaRepository.findByIdWithFavorites(UUID.fromString(authId))
+        return playerJpaRepository.findByAuthIdWithFavorites(authId)
                 .map(playerEntityMapper::toDomain);
     }
 

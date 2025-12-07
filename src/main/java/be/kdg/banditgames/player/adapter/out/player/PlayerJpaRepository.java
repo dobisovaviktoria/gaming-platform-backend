@@ -16,4 +16,7 @@ public interface PlayerJpaRepository extends JpaRepository<PlayerJpaEntity, UUID
 
     @Query("SELECT p FROM PlayerJpaEntity p LEFT JOIN FETCH p.favoriteGameIds WHERE p.id = :id")
     Optional<PlayerJpaEntity> findByIdWithFavorites(@Param("id") UUID id);
+
+    @Query("SELECT p FROM PlayerJpaEntity p LEFT JOIN FETCH p.favoriteGameIds WHERE p.authId = :authId")
+    Optional<PlayerJpaEntity> findByAuthIdWithFavorites(@Param("authId") String authId);
 }
