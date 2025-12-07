@@ -15,7 +15,10 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
@@ -178,6 +181,27 @@ public class PlayerController {
         );
 
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/notifications")
+    public ResponseEntity<List<NotificationDTO>> getNotifications(@AuthenticationPrincipal Jwt jwt) {
+        Player me = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+
+        List<Player> friends = playerQueryService.getPlayerFriends(new GetPlayerFriendsQuery(me.getId()));
+        List<Friendship> requests = playerQueryService.getPendingFriendRequests(me.getId());
+//        List<PlayerAchievementProgress> achievements = playerAchievementRepo.findByPlayerId(me.getId());
+
+        List<NotificationDTO> notifications = new ArrayList<>();
+        notifications.addAll(friends.stream().map(friend -> new NotificationDTO(friend.getId().toString(), String.format("%s became your friend.", friend.getUsername().value()), NotificationType.FRIEND_ADDED, LocalDateTime.now())).toList());
+        notifications.addAll(requests.stream().map(request -> {
+            Player person = playerQueryService.getPlayerProfile(request.getRequesterId());
+            return new NotificationDTO(request.getRequesterId().toString(), String.format("%s wants to be your friend.", person.getUsername().value()), NotificationType.FRIEND_REQUEST, request.getCreatedAt());
+        }).toList());
+
+        notifications.add(new NotificationDTO("123e4567-e89b-12d3-a456-426614174000", "You got the award of bullshittery", NotificationType.GAME_ACHIEVEMENT, LocalDateTime.now()));
+        notifications.add(new NotificationDTO(UUID.randomUUID().toString(), "You got the award of not giving a fuck", NotificationType.APP_ACHIEVEMENT, LocalDateTime.now()));
+
+        return ResponseEntity.ok(notifications);
     }
 
     private GetCurrentUserQuery extractUserCommand(Jwt jwt) {
