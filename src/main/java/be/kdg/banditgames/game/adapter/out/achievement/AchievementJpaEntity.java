@@ -25,7 +25,7 @@ public class AchievementJpaEntity {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String criteria;
 
-    protected AchievementJpaEntity() {}
+    public AchievementJpaEntity() {}
 
     public AchievementJpaEntity(
             UUID id,

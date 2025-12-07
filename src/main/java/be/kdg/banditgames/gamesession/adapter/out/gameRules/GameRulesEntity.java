@@ -17,4 +17,12 @@ public class GameRulesEntity {
 
     public UUID getGameId() { return gameId; }
     public int getMaxPlayers() { return maxPlayers; }
+
+    public void setGameId(UUID gameId) {
+        this.gameId = gameId;
+    }
+
+    public void setMaxPlayers(int maxPlayers) {
+        this.maxPlayers = maxPlayers;
+    }
 }

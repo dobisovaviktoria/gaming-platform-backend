@@ -37,7 +37,7 @@ public class LobbyJpaAdapter implements LoadLobbyPort, SaveLobbyPort, DeleteLobb
 
     @Override
     public List<LobbyTicket> getOldestByGameExcludingPlayer(UUID gameId, UUID excludePlayerId, int limit) {
-        return repository.findTopNByGameIdAndPlayerIdNotOrderByJoinedAtAsc(
+        return repository.findByGameIdAndPlayerIdNotOrderByJoinedAtAsc(
                         gameId,
                         excludePlayerId,
                         PageRequest.of(0, limit)

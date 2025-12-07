@@ -24,7 +24,7 @@ public class SessionPlayerStatsEntity {
     @Column(nullable = false)
     private int kills;
 
-    protected SessionPlayerStatsEntity() {}
+    public SessionPlayerStatsEntity() {}
 
     public SessionPlayerStatsEntity(UUID sessionId, UUID playerId, int score, int kills) {
         this.sessionId = sessionId;

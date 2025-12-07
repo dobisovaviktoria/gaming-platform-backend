@@ -1,5 +1,6 @@
 package be.kdg.banditgames.player.adapter.out.player;
 
+import be.kdg.banditgames.player.domain.Player;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -9,7 +10,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "players")
-public class PlayerEntity {
+public class PlayerJpaEntity {
     @Id
     private UUID id;
 

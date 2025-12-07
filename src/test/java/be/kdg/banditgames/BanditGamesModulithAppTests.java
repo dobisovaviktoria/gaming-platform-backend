@@ -11,5 +11,4 @@ class BanditGamesModulithAppTests {
     @Test
     void contextLoads() {
     }
-
 }

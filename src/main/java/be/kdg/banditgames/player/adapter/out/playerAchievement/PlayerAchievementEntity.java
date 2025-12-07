@@ -25,7 +25,7 @@ public class PlayerAchievementEntity {
     @Column(name = "unlocked_at")
     private LocalDateTime unlockedAt;
 
-    protected PlayerAchievementEntity() {}
+    public PlayerAchievementEntity() {}
 
     public PlayerAchievementEntity(UUID id, UUID playerId, String achievementId,
                                    boolean unlocked, LocalDateTime unlockedAt) {
