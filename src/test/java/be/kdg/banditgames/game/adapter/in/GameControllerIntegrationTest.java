@@ -1,6 +1,6 @@
 package be.kdg.banditgames.game.adapter.in;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import be.kdg.banditgames.TestContainersConfig;
 import be.kdg.banditgames.game.adapter.out.game.GameJpaEntity;
 import be.kdg.banditgames.game.adapter.out.game.GameJpaRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -10,14 +10,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -25,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test")
+@Import(TestContainersConfig.class)
 class GameControllerIntegrationTest {
 
     @Autowired
@@ -127,15 +128,15 @@ class GameControllerIntegrationTest {
         UUID ownerId = UUID.randomUUID();
 
         String gameJson = """
-        {
-            "name": "Poker",
-            "url": "https://example.com/poker",
-            "pictureUrl": "https://example.com/poker.png",
-            "description": "Card game",
-            "rules": "Texas Hold'em",
-            "maxPlayers": 8
-        }
-        """;
+                {
+                    "name": "Poker",
+                    "url": "https://example.com/poker",
+                    "pictureUrl": "https://example.com/poker.png",
+                    "description": "Card game",
+                    "rules": "Texas Hold'em",
+                    "maxPlayers": 8
+                }
+                """;
 
         //Act & Assert
         mockMvc.perform(
@@ -156,15 +157,15 @@ class GameControllerIntegrationTest {
     void shouldNotAddGameWhenNotAuthenticated() throws Exception {
         //Arrange
         String gameJson = """
-            {
-                "name": "Poker",
-                "url": "https://example.com/poker",
-                "pictureUrl": "https://example.com/poker.png",
-                "description": "Card game",
-                "rules": "Texas Hold'em",
-                "maxPlayers": 8
-            }
-            """;
+                {
+                    "name": "Poker",
+                    "url": "https://example.com/poker",
+                    "pictureUrl": "https://example.com/poker.png",
+                    "description": "Card game",
+                    "rules": "Texas Hold'em",
+                    "maxPlayers": 8
+                }
+                """;
 
         final var request = post("/api/games")
                 .contentType(MediaType.APPLICATION_JSON)

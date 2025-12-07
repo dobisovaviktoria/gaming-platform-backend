@@ -1,19 +1,21 @@
 package be.kdg.banditgames.gamesession.adapter.out.gameRules;
 
+import be.kdg.banditgames.TestContainersConfig;
 import be.kdg.banditgames.gamesession.domain.valueobject.GameRules;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.context.annotation.Import;
 
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
-@ActiveProfiles("test")
+@Import(TestContainersConfig.class)
 class GameRulesJpaAdapterIntegrationTest {
 
     @Autowired

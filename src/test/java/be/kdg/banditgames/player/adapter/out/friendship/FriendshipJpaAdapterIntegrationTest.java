@@ -1,5 +1,6 @@
 package be.kdg.banditgames.player.adapter.out.friendship;
 
+import be.kdg.banditgames.TestContainersConfig;
 import be.kdg.banditgames.player.domain.Friendship;
 import be.kdg.banditgames.player.domain.valueobject.FriendshipId;
 import be.kdg.banditgames.player.domain.valueobject.FriendshipStatus;
@@ -9,7 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.context.annotation.Import;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,7 +18,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@ActiveProfiles("test")
+@Import(TestContainersConfig.class)
 class FriendshipJpaAdapterIntegrationTest {
     @Autowired
     private FriendshipJpaAdapter sut;

@@ -1,5 +1,6 @@
 package be.kdg.banditgames.player.adapter.out.playerAchievement;
 
+import be.kdg.banditgames.TestContainersConfig;
 import be.kdg.banditgames.player.domain.PlayerAchievementProgress;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
 import org.junit.jupiter.api.AfterEach;
@@ -7,7 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.context.annotation.Import;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,7 +17,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@ActiveProfiles("test")
+@Import(TestContainersConfig.class)
 class PlayerAchievementJpaAdapterIntegrationTest {
     @Autowired
     private PlayerAchievementJpaAdapter sut;

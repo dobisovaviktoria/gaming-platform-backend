@@ -1,12 +1,13 @@
 package be.kdg.banditgames.game.adapter.out.game;
 
+import be.kdg.banditgames.TestContainersConfig;
 import be.kdg.banditgames.game.domain.Game;
 import be.kdg.banditgames.game.domain.valueobject.OwnerId;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.context.annotation.Import;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,7 +16,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@ActiveProfiles("test")
+@Import(TestContainersConfig.class)
 class GameJpaAdapterIntegrationTest {
 
     @Autowired

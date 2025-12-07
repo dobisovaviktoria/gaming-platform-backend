@@ -1,5 +1,6 @@
 package be.kdg.banditgames.player.adapter.in;
 
+import be.kdg.banditgames.TestContainersConfig;
 import be.kdg.banditgames.game.domain.event.AchievementUnlockedEvent;
 import be.kdg.banditgames.player.adapter.out.playerAchievement.PlayerAchievementRepository;
 import be.kdg.banditgames.player.port.in.PlayerAchievementUseCase;
@@ -8,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.util.UUID;
@@ -17,7 +18,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest
-@ActiveProfiles("test")
+@Import(TestContainersConfig.class)
 class AchievementUnlockedEventListenerTest {
 
     @Autowired

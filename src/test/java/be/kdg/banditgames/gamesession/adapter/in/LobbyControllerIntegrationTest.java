@@ -1,5 +1,6 @@
 package be.kdg.banditgames.gamesession.adapter.in;
 
+import be.kdg.banditgames.TestContainersConfig;
 import be.kdg.banditgames.gamesession.adapter.out.gameRules.GameRulesEntity;
 import be.kdg.banditgames.gamesession.adapter.out.gameRules.GameRulesJpaRepository;
 import be.kdg.banditgames.gamesession.adapter.out.gameSession.GameSessionJpaRepository;
@@ -11,8 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
@@ -26,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test")
+@Import(TestContainersConfig.class)
 class LobbyControllerIntegrationTest {
 
     @Autowired
@@ -66,10 +67,10 @@ class LobbyControllerIntegrationTest {
     void shouldJoinLobbyWhenNoOpponents() throws Exception {
         //Arrange
         String requestJson = String.format("""
-            {
-                "gameId": "%s"
-            }
-            """, testGameId);
+                {
+                    "gameId": "%s"
+                }
+                """, testGameId);
 
         final var request = post("/api/lobbies/join")
                 .with(jwt().jwt(jwt -> {
@@ -94,10 +95,10 @@ class LobbyControllerIntegrationTest {
     void shouldNotJoinLobbyWhenNotAuthenticated() throws Exception {
         //Arrange
         String requestJson = String.format("""
-            {
-                "gameId": "%s"
-            }
-            """, testGameId);
+                {
+                    "gameId": "%s"
+                }
+                """, testGameId);
 
         final var request = post("/api/lobbies/join")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -165,10 +166,10 @@ class LobbyControllerIntegrationTest {
         lobbyRepository.save(ticket);
 
         String requestJson = String.format("""
-            {
-                "gameId": "%s"
-            }
-            """, testGameId);
+                {
+                    "gameId": "%s"
+                }
+                """, testGameId);
 
         final var request = post("/api/lobbies/join")
                 .with(jwt().jwt(jwt -> {

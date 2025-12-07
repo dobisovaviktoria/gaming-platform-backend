@@ -1,5 +1,6 @@
 package be.kdg.banditgames.gamesession.adapter.in;
 
+import be.kdg.banditgames.TestContainersConfig;
 import be.kdg.banditgames.gamesession.adapter.out.SessionPlayerStats.SessionPlayerStatsJpaRepository;
 import be.kdg.banditgames.gamesession.adapter.out.gameSession.GameSessionEntity;
 import be.kdg.banditgames.gamesession.adapter.out.gameSession.GameSessionJpaRepository;
@@ -11,9 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
@@ -27,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test")
+@Import(TestContainersConfig.class)
 class GameSessionControllerIntegrationTest {
 
     @Autowired
@@ -74,11 +75,11 @@ class GameSessionControllerIntegrationTest {
         String gameId = UUID.randomUUID().toString();
         List<UUID> playerIds = List.of(UUID.randomUUID(), UUID.randomUUID());
         String requestJson = String.format("""
-            {
-                "gameId": "%s",
-                "playerIds": ["%s", "%s"]
-            }
-            """, gameId, playerIds.get(0), playerIds.get(1));
+                {
+                    "gameId": "%s",
+                    "playerIds": ["%s", "%s"]
+                }
+                """, gameId, playerIds.get(0), playerIds.get(1));
 
         final var request = post("/api/sessions")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -100,11 +101,11 @@ class GameSessionControllerIntegrationTest {
     void shouldNotCreateSessionWhenNotAuthenticated() throws Exception {
         //Arrange
         String requestJson = """
-            {
-                "gameId": "test-game",
-                "playerIds": ["player1", "player2"]
-            }
-            """;
+                {
+                    "gameId": "test-game",
+                    "playerIds": ["player1", "player2"]
+                }
+                """;
 
         final var request = post("/api/sessions")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -123,10 +124,10 @@ class GameSessionControllerIntegrationTest {
     void shouldCompleteSession() throws Exception {
         //Arrange
         String requestJson = String.format("""
-            {
-                "winnerId": "%s"
-            }
-            """, player1Id);
+                {
+                    "winnerId": "%s"
+                }
+                """, player1Id);
 
         final var request = post("/api/sessions/" + testSessionId + "/complete")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -144,10 +145,10 @@ class GameSessionControllerIntegrationTest {
     void shouldNotCompleteSessionWhenNotAuthenticated() throws Exception {
         //Arrange
         String requestJson = String.format("""
-            {
-                "winnerId": "%s"
-            }
-            """, player1Id);
+                {
+                    "winnerId": "%s"
+                }
+                """, player1Id);
 
         final var request = post("/api/sessions/" + testSessionId + "/complete")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -173,11 +174,11 @@ class GameSessionControllerIntegrationTest {
                 UUID.randomUUID()
         );
         String requestJson = String.format("""
-            {
-                "gameId": "%s",
-                "playerIds": ["%s", "%s", "%s", "%s"]
-            }
-            """, gameId, playerIds.get(0), playerIds.get(1), playerIds.get(2), playerIds.get(3));
+                {
+                    "gameId": "%s",
+                    "playerIds": ["%s", "%s", "%s", "%s"]
+                }
+                """, gameId, playerIds.get(0), playerIds.get(1), playerIds.get(2), playerIds.get(3));
 
         final var request = post("/api/sessions")
                 .contentType(MediaType.APPLICATION_JSON)

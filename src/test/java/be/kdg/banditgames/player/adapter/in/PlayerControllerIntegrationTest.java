@@ -1,5 +1,6 @@
 package be.kdg.banditgames.player.adapter.in;
 
+import be.kdg.banditgames.TestContainersConfig;
 import be.kdg.banditgames.player.adapter.out.friendship.FriendshipJpaEntity;
 import be.kdg.banditgames.player.adapter.out.friendship.FriendshipJpaRepository;
 import be.kdg.banditgames.player.adapter.out.player.PlayerJpaEntity;
@@ -11,14 +12,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import static org.hamcrest.Matchers.*;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -26,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test")
+@Import(TestContainersConfig.class)
 class PlayerControllerIntegrationTest {
 
     @Autowired

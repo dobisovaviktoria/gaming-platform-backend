@@ -1,5 +1,6 @@
 package be.kdg.banditgames.player.adapter.in;
 
+import be.kdg.banditgames.TestContainersConfig;
 import be.kdg.banditgames.player.adapter.out.playerAchievement.PlayerAchievementEntity;
 import be.kdg.banditgames.player.adapter.out.playerAchievement.PlayerAchievementRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -8,8 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
@@ -24,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test")
+@Import(TestContainersConfig.class)
 class PlayerAchievementControllerIntegrationTest {
 
     @Autowired

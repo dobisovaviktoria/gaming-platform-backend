@@ -1,21 +1,23 @@
 package be.kdg.banditgames.player.adapter.out.playerStats;
 
+import be.kdg.banditgames.TestContainersConfig;
+import be.kdg.banditgames.game.domain.valueobject.GameId;
 import be.kdg.banditgames.player.domain.PlayerGameStats;
 import be.kdg.banditgames.player.domain.valueobject.PlayerId;
-import be.kdg.banditgames.game.domain.valueobject.GameId;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.context.annotation.Import;
 
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @SpringBootTest
-@ActiveProfiles("test")
+@Import(TestContainersConfig.class)
 class PlayerStatsJpaAdapterIntegrationTest {
     @Autowired
     private PlayerStatsJpaAdapter sut;
