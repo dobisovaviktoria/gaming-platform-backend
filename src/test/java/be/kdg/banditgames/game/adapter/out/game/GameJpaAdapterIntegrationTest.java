@@ -55,6 +55,7 @@ class GameJpaAdapterIntegrationTest {
 
     @Test
     void shouldFindAllGames() {
+        gameRepository.deleteAll();
         //Arrange
         Game game1 = Game.create(new OwnerId(UUID.randomUUID()), "Chess", "https://example.com/chess", "/picture1", "Description1", "You should know", 2);
         Game game2 = Game.create(new OwnerId(UUID.randomUUID()), "Poker", "https://example.com/poker", "/picture2", "Description2", "You should know", 8);
