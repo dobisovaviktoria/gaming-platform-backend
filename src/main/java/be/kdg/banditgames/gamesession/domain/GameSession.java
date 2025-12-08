@@ -3,6 +3,7 @@ package be.kdg.banditgames.gamesession.domain;
 import be.kdg.banditgames.gamesession.domain.event.GameSessionCompletedEvent;
 import be.kdg.banditgames.gamesession.domain.valueobject.GameSessionId;
 import be.kdg.banditgames.gamesession.domain.valueobject.GameSessionStatus;
+import be.kdg.banditgames.gamesession.domain.valueobject.SessionPlayerStats;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -24,9 +25,7 @@ public class GameSession {
         this.startedAt = startedAt;
         this.status = status;
         this.playerStats = new HashMap<>();
-
-        playerIds.forEach(playerId ->
-                playerStats.put(playerId, SessionPlayerStats.initial()));
+        playerIds.forEach(playerId -> playerStats.put(playerId, SessionPlayerStats.initial()));
     }
 
     public static GameSession create(String gameId, List<UUID> playerIds) {
@@ -39,9 +38,15 @@ public class GameSession {
         );
     }
 
-    public static GameSession reconstitute(GameSessionId id, String gameId, List<UUID> playerIds,
-                                           LocalDateTime startedAt, LocalDateTime endedAt,
-                                           GameSessionStatus status, Map<UUID, SessionPlayerStats> stats) {
+    public static GameSession reconstitute(
+            GameSessionId id,
+            String gameId,
+            List<UUID> playerIds,
+            LocalDateTime startedAt,
+            LocalDateTime endedAt,
+            GameSessionStatus status,
+            Map<UUID, SessionPlayerStats> stats
+    ) {
         GameSession session = new GameSession(id, gameId, playerIds, startedAt, status);
         session.endedAt = endedAt;
         session.playerStats.putAll(stats);
@@ -60,6 +65,9 @@ public class GameSession {
     public GameSessionCompletedEvent complete(UUID winnerId) {
         if (status != GameSessionStatus.IN_PROGRESS) {
             throw new IllegalStateException("Session already completed");
+        }
+        if (!playerIds.contains(winnerId)) {
+            throw new IllegalArgumentException("Winner not in this session");
         }
 
         this.status = GameSessionStatus.COMPLETED;
@@ -83,31 +91,11 @@ public class GameSession {
         );
     }
 
-    public GameSessionId getId() {
-        return id;
-    }
-
-    public String getGameId() {
-        return gameId;
-    }
-
-    public List<UUID> getPlayerIds() {
-        return Collections.unmodifiableList(playerIds);
-    }
-
-    public LocalDateTime getStartedAt() {
-        return startedAt;
-    }
-
-    public LocalDateTime getEndedAt() {
-        return endedAt;
-    }
-
-    public GameSessionStatus getStatus() {
-        return status;
-    }
-
-    public Map<UUID, SessionPlayerStats> getPlayerStats() {
-        return Collections.unmodifiableMap(playerStats);
-    }
+    public GameSessionId id() { return id; }
+    public String gameId() { return gameId; }
+    public List<UUID> playerIds() { return Collections.unmodifiableList(playerIds); }
+    public LocalDateTime startedAt() { return startedAt; }
+    public LocalDateTime endedAt() { return endedAt; }
+    public GameSessionStatus status() { return status; }
+    public Map<UUID, SessionPlayerStats> playerStats() { return Collections.unmodifiableMap(playerStats); }
 }

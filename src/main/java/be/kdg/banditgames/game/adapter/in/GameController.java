@@ -1,10 +1,11 @@
 package be.kdg.banditgames.game.adapter.in;
 
-import be.kdg.banditgames.game.adapter.in.dto.AddGameDTO;
+import be.kdg.banditgames.game.adapter.in.request.AddGameDto;
+import be.kdg.banditgames.game.adapter.in.response.GameResponseDto;
 import be.kdg.banditgames.game.domain.Game;
-import be.kdg.banditgames.game.domain.valueObject.GameId;
-import be.kdg.banditgames.game.domain.valueObject.OwnerId;
-import be.kdg.banditgames.game.port.in.GameQueryService;
+import be.kdg.banditgames.game.domain.valueobject.OwnerId;
+import be.kdg.banditgames.game.port.in.AddGameUseCase;
+import be.kdg.banditgames.game.port.in.RetrieveGameUseCase;
 import be.kdg.banditgames.game.port.in.commands.AddGameCommand;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,28 +20,31 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/games")
+@PreAuthorize("hasAnyRole('player', 'developer')")
 public class GameController {
     
-    private final GameQueryService gameQueryService;
+    private final RetrieveGameUseCase retrieveGameUseCase;
+    private final AddGameUseCase addGameUseCase;
     
-    public GameController(GameQueryService gameQueryService) {
-        this.gameQueryService = gameQueryService;
+    public GameController(RetrieveGameUseCase retrieveGameUseCase,  AddGameUseCase addGameUseCase) {
+        this.retrieveGameUseCase = retrieveGameUseCase;
+        this.addGameUseCase = addGameUseCase;
     }
     
     @GetMapping()
     @PreAuthorize("hasAnyRole('player', 'developer')")
-    public ResponseEntity<List<GameResponse>> getAvailableGames(Authentication authentication) {
-        List<Game> games = gameQueryService.getAllGames();
+    public ResponseEntity<List<GameResponseDto>> getAvailableGames(Authentication authentication) {
+        List<Game> games = retrieveGameUseCase.getAllGames();
         
-        List<GameResponse> responses = games.stream()
-                .map(game -> new GameResponse(
-                        game.getId().toString(),
-                        game.getName(),
-                        game.getUrl(),
-                        game.getPictureUrl(),
-                        game.getDescription(),
-                        game.getRules(),
-                        game.getMaxPlayers()
+        List<GameResponseDto> responses = games.stream()
+                .map(game -> new GameResponseDto(
+                        game.id().toString(),
+                        game.name(),
+                        game.url(),
+                        game.pictureUrl(),
+                        game.description(),
+                        game.rules(),
+                        game.maxPlayers()
                     )
                 )
                 .toList();
@@ -48,52 +52,42 @@ public class GameController {
         return ResponseEntity.ok(responses);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<GameResponse> getGameById(@PathVariable String id) {
-        Optional<Game> gameOptional = gameQueryService.getGameById(new GameId(UUID.fromString(id)));
+    @GetMapping("{id}")
+    public ResponseEntity<GameResponseDto> getGameById(@PathVariable String id) {
+        Optional<Game> gameOptional = retrieveGameUseCase.getGameById(UUID.fromString(id));
         if (gameOptional.isEmpty()) return ResponseEntity.notFound().build();
         Game game = gameOptional.get();
 
-        GameResponse responses = new GameResponse(
-                game.getId().toString(),
-                game.getName(),
-                game.getUrl(),
-                game.getPictureUrl(),
-                game.getDescription(),
-                game.getRules(),
-                game.getMaxPlayers()
+        GameResponseDto responses = new GameResponseDto(
+                game.id().toString(),
+                game.name(),
+                game.url(),
+                game.pictureUrl(),
+                game.description(),
+                game.rules(),
+                game.maxPlayers()
         );
 
         return ResponseEntity.ok(responses);
     }
 
     @PostMapping()
-    public ResponseEntity<GameResponse> addGame(@AuthenticationPrincipal Jwt jwt, @RequestBody AddGameDTO gameRequest) {
+    public ResponseEntity<GameResponseDto> addGame(@AuthenticationPrincipal Jwt jwt, @RequestBody AddGameDto gameRequest) {
         System.out.println(jwt.getClaimAsString("sub"));
-        Game game = gameQueryService.addGame(new AddGameCommand(OwnerId.fromString(jwt.getClaimAsString("sub")), gameRequest.name(), gameRequest.url(), gameRequest.pictureUrl(), gameRequest.description(), gameRequest.rules(), gameRequest.maxPlayers()));
+        Game game = addGameUseCase.addGame(new AddGameCommand(OwnerId.fromString(jwt.getClaimAsString("sub")), gameRequest.name(), gameRequest.url(), gameRequest.pictureUrl(), gameRequest.description(), gameRequest.rules(), gameRequest.maxPlayers()));
 
-        GameResponse responses = new GameResponse(
-                game.getId().toString(),
-                game.getName(),
-                game.getUrl(),
-                game.getPictureUrl(),
-                game.getDescription(),
-                game.getRules(),
-                game.getMaxPlayers()
+        GameResponseDto responses = new GameResponseDto(
+                game.id().toString(),
+                game.name(),
+                game.url(),
+                game.pictureUrl(),
+                game.description(),
+                game.rules(),
+                game.maxPlayers()
         );
 
         return ResponseEntity.ok(responses);
     }
-    
-    public record GameResponse(
-        String id,
-        String name,
-        String url,
-        String pictureUrl,
-        String description,
-        String rules,
-        int maxPlayers
-    ) {}
 }
 
 
