@@ -1,4 +1,4 @@
-package be.kdg.banditgames.player.adapter.in.dto;
+package be.kdg.banditgames.player.adapter.in.response;
 
 public enum NotificationType {
     FRIEND_REQUEST,

@@ -3,8 +3,10 @@ package be.kdg.banditgames.player.adapter.in;
 import be.kdg.banditgames.game.domain.valueobject.GameId;
 import be.kdg.banditgames.player.adapter.in.response.*;
 import be.kdg.banditgames.player.domain.Friendship;
+import be.kdg.banditgames.player.domain.Notification;
 import be.kdg.banditgames.player.domain.valueobject.*;
 import be.kdg.banditgames.player.domain.Player;
+import be.kdg.banditgames.player.port.in.NotificationsUseCase;
 import be.kdg.banditgames.player.port.in.FavouriteGameUseCase;
 import be.kdg.banditgames.player.port.in.FriendshipRequestUseCase;
 import be.kdg.banditgames.player.port.in.PlayerProfileUseCase;
@@ -15,10 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
@@ -30,12 +29,14 @@ public class PlayerController {
     private final PlayerProfileUseCase playerProfileUseCase;
     private final FriendshipRequestUseCase friendshipRequestUseCase;
     private final FavouriteGameUseCase favouriteGameUseCase;
+    private final NotificationsUseCase notificationsUseCase;
     private final PlayerDTOMapper mapper;
 
-    public PlayerController(PlayerProfileUseCase playerProfileUseCase, FriendshipRequestUseCase friendshipRequestUseCase, PlayerDTOMapper mapper, FavouriteGameUseCase favouriteGameUseCase) {
+    public PlayerController(PlayerProfileUseCase playerProfileUseCase, FriendshipRequestUseCase friendshipRequestUseCase, PlayerDTOMapper mapper, FavouriteGameUseCase favouriteGameUseCase, NotificationsUseCase notificationsUseCase) {
         this.playerProfileUseCase = playerProfileUseCase;
-        this.friendshipRequestUseCase = friendshipRequestUseCase;
         this.favouriteGameUseCase = favouriteGameUseCase;
+        this.friendshipRequestUseCase = friendshipRequestUseCase;
+        this.notificationsUseCase = notificationsUseCase;
         this.mapper = mapper;
     }
 
@@ -180,27 +181,19 @@ public class PlayerController {
     }
 
     @GetMapping("/notifications")
-    public ResponseEntity<List<NotificationDTO>> getNotifications(@AuthenticationPrincipal Jwt jwt) {
-        Player me = playerQueryService.getCurrentPlayer(extractUserCommand(jwt));
+    public ResponseEntity<List<NotificationResponse>> getNotifications(@AuthenticationPrincipal Jwt jwt) {
+        Player me = playerProfileUseCase.currentPlayer(extractUserCommand(jwt));
 
-        List<Player> friends = playerQueryService.getPlayerFriends(new GetPlayerFriendsQuery(me.getId()));
-        List<Friendship> requests = playerQueryService.getPendingFriendRequests(me.getId());
-//        List<PlayerAchievementProgress> achievements = playerAchievementRepo.findByPlayerId(me.getId());
+        List<Notification> requests = notificationsUseCase.getNotifications(me.id());
 
-        List<NotificationDTO> notifications = new ArrayList<>();
-        notifications.addAll(friends.stream().map(friend -> new NotificationDTO(friend.getId().toString(), String.format("%s became your friend.", friend.getUsername().value()), NotificationType.FRIEND_ADDED, LocalDateTime.now())).toList());
-        notifications.addAll(requests.stream().map(request -> {
-            Player person = playerQueryService.getPlayerProfile(request.getRequesterId());
-            return new NotificationDTO(request.getRequesterId().toString(), String.format("%s wants to be your friend.", person.getUsername().value()), NotificationType.FRIEND_REQUEST, request.getCreatedAt());
-        }).toList());
+        List<NotificationResponse> response = requests.stream()
+                .map(notification -> new NotificationResponse(notification.getRelatedId(), notification.getContent(), notification.getType(), notification.getStamp()))
+                .collect(Collectors.toList());
 
-        notifications.add(new NotificationDTO("123e4567-e89b-12d3-a456-426614174000", "You got the award of bullshittery", NotificationType.GAME_ACHIEVEMENT, LocalDateTime.now()));
-        notifications.add(new NotificationDTO(UUID.randomUUID().toString(), "You got the award of not giving a fuck", NotificationType.APP_ACHIEVEMENT, LocalDateTime.now()));
-
-        return ResponseEntity.ok(notifications);
+        return ResponseEntity.ok(response);
     }
 
-    private GetCurrentUserQuery extractUserCommand(Jwt jwt) {
+    private GetCurrentUserCommand extractUserCommand(Jwt jwt) {
         String username = jwt.getClaimAsString("preferred_username");
         if (username == null) {
             username = jwt.getClaimAsString("name");
