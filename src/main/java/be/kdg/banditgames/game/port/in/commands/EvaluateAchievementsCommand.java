@@ -1,4 +1,4 @@
-package be.kdg.banditgames.game.port.in;
+package be.kdg.banditgames.game.port.in.commands;
 
 import be.kdg.banditgames.player.domain.PlayerGameStats;
 

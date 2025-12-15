@@ -1,6 +1,6 @@
 package be.kdg.banditgames.player.core;
 
-import be.kdg.banditgames.game.port.in.EvaluateAchievementsCommand;
+import be.kdg.banditgames.game.port.in.commands.EvaluateAchievementsCommand;
 import be.kdg.banditgames.game.port.in.EvaluateAchievementsUseCase;
 import be.kdg.banditgames.messaging.GameCompletionMessage;
 import be.kdg.banditgames.player.domain.PlayerGameStats;

@@ -33,10 +33,13 @@ public class GameJpaEntity {
 
     @Column(nullable = false)
     private int max_players;
+
+    @Column(nullable = false)
+    private boolean approved;
     
     public GameJpaEntity() {}
 
-    public GameJpaEntity(UUID id, UUID owner, String game_name, String url, String picture_url, String description, String rules, int max_players) {
+    public GameJpaEntity(UUID id, UUID owner, String game_name, String url, String picture_url, String description, String rules, int max_players, boolean approved) {
         this.id = id;
         this.owner = owner;
         this.game_name = game_name;
@@ -45,6 +48,7 @@ public class GameJpaEntity {
         this.description = description;
         this.rules = rules;
         this.max_players = max_players;
+        this.approved = approved;
     }
 
     public UUID getId() {
@@ -109,5 +113,13 @@ public class GameJpaEntity {
 
     public void setMax_players(int maxPlayers) {
         this.max_players = maxPlayers;
+    }
+
+    public boolean isApproved() {
+        return approved;
+    }
+
+    public void setApproved(boolean approved) {
+        this.approved = approved;
     }
 }

@@ -25,6 +25,18 @@ public class RetrieveGameUseCaseImpl implements RetrieveGameUseCase {
     public List<Game> getAllGames() {
         return loadGamePort.findAll();
     }
+
+    @Override
+    @Transactional
+    public List<Game> getAllApprovedGames() {
+        return loadGamePort.findAllApproved();
+    }
+
+    @Override
+    @Transactional
+    public List<Game> getAllNonApprovedGames() {
+        return loadGamePort.findAllNotApproved();
+    }
     
     @Override
     @Transactional

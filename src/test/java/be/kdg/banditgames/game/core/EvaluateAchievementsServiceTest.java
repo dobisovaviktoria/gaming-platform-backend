@@ -2,7 +2,7 @@ package be.kdg.banditgames.game.core;
 
 import be.kdg.banditgames.game.domain.Achievement;
 import be.kdg.banditgames.game.domain.valueobject.GameId;
-import be.kdg.banditgames.game.port.in.EvaluateAchievementsCommand;
+import be.kdg.banditgames.game.port.in.commands.EvaluateAchievementsCommand;
 import be.kdg.banditgames.game.port.out.LoadAchievementPort;
 import be.kdg.banditgames.game.port.out.PublishAchievementUnlockedPort;
 import be.kdg.banditgames.player.domain.PlayerGameStats;

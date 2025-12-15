@@ -1,7 +1,7 @@
 package be.kdg.banditgames.game.core;
 
 import be.kdg.banditgames.game.domain.Achievement;
-import be.kdg.banditgames.game.port.in.EvaluateAchievementsCommand;
+import be.kdg.banditgames.game.port.in.commands.EvaluateAchievementsCommand;
 import be.kdg.banditgames.game.port.in.EvaluateAchievementsUseCase;
 import be.kdg.banditgames.game.port.out.LoadAchievementPort;
 import be.kdg.banditgames.game.port.out.PublishAchievementUnlockedPort;
