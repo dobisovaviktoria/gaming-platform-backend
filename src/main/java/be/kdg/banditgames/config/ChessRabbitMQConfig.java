@@ -1,7 +1,7 @@
 package be.kdg.banditgames.config;
 
 import be.kdg.banditgames.chessacl.dto.AchievementAcquiredMessage;
-import be.kdg.banditgames.chessacl.dto.ExternalGameEndedEvent;
+import be.kdg.banditgames.chessacl.dto.GameEndedMessage;
 import be.kdg.banditgames.chessacl.dto.GameRegisteredMessage;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
@@ -65,7 +65,7 @@ public class ChessRabbitMQConfig {
         DefaultClassMapper classMapper = new DefaultClassMapper();
         Map<String, Class<?>> idClassMapping = new HashMap<>();
         idClassMapping.put("GAME_REGISTERED", GameRegisteredMessage.class);
-        idClassMapping.put("GAME_ENDED", ExternalGameEndedEvent.class);
+        idClassMapping.put("GAME_ENDED", GameEndedMessage.class);
         idClassMapping.put("ACHIEVEMENT_ACQUIRED", AchievementAcquiredMessage.class);
         classMapper.setIdClassMapping(idClassMapping);
         return classMapper;

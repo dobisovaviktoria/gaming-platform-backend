@@ -1,7 +1,7 @@
 package be.kdg.banditgames.chessacl;
 
 import be.kdg.banditgames.chessacl.dto.AchievementAcquiredMessage;
-import be.kdg.banditgames.chessacl.dto.ExternalGameEndedEvent;
+import be.kdg.banditgames.chessacl.dto.GameEndedMessage;
 import be.kdg.banditgames.chessacl.dto.GameRegisteredMessage;
 import be.kdg.banditgames.config.ChessRabbitMQConfig;
 import be.kdg.banditgames.game.domain.Achievement;
@@ -100,7 +100,7 @@ public class ChessEventListener {
 
     @Transactional
     @RabbitListener(queues = ChessRabbitMQConfig.CHESS_EVENTS_QUEUE, id = "gameEndedListener")
-    public void handleGameEnded(ExternalGameEndedEvent event) {
+    public void handleGameEnded(GameEndedMessage event) {
         log.info("Received GAME_ENDED event for externalGameId: {}", event.getGameId());
 
         Optional<Game> chessGameOptional = retrieveGameUseCase.getAllGames().stream()

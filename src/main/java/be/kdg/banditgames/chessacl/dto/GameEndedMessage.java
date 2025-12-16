@@ -13,7 +13,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ExternalGameEndedEvent {
+public class GameEndedMessage {
     private UUID gameId;
     private UUID whitePlayerId;
     private UUID blackPlayerId;
