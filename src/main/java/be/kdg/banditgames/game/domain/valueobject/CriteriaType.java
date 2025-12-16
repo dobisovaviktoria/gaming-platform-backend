@@ -6,5 +6,6 @@ public enum CriteriaType {
     SCORE_THRESHOLD,
     KILLS_COUNT,
     WIN_STREAK,
-    PERFECT_GAME
+    PERFECT_GAME,
+    EXTERNAL
 }

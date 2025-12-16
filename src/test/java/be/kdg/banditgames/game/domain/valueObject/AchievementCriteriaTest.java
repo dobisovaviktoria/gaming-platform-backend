@@ -1,7 +1,5 @@
-package be.kdg.banditgames.game.domain.valueObject;
+package be.kdg.banditgames.game.domain.valueobject;
 
-import be.kdg.banditgames.game.domain.valueobject.AchievementCriteria;
-import be.kdg.banditgames.game.domain.valueobject.CriteriaType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

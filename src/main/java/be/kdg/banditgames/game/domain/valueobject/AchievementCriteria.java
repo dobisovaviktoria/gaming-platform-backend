@@ -41,6 +41,7 @@ public class AchievementCriteria {
             case KILLS_COUNT -> stats.totalKills() >= threshold;
             case WIN_STREAK -> stats.currentWinStreak() >= threshold;
             case PERFECT_GAME -> stats.perfectGames() > 0;
+            case EXTERNAL -> false;
         };
     }
 
