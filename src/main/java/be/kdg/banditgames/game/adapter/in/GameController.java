@@ -2,12 +2,11 @@ package be.kdg.banditgames.game.adapter.in;
 
 import be.kdg.banditgames.game.adapter.in.request.AddGameDto;
 import be.kdg.banditgames.game.adapter.in.response.GameResponseDto;
+import be.kdg.banditgames.game.adapter.in.response.GeneratedDataResponse;
 import be.kdg.banditgames.game.domain.Game;
+import be.kdg.banditgames.game.domain.GeneratedData;
 import be.kdg.banditgames.game.domain.valueobject.OwnerId;
-import be.kdg.banditgames.game.port.in.AddGameUseCase;
-import be.kdg.banditgames.game.port.in.ApproveGameUseCase;
-import be.kdg.banditgames.game.port.in.RejectGameUseCase;
-import be.kdg.banditgames.game.port.in.RetrieveGameUseCase;
+import be.kdg.banditgames.game.port.in.*;
 import be.kdg.banditgames.game.port.in.commands.AddGameCommand;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,12 +27,14 @@ public class GameController {
     private final AddGameUseCase addGameUseCase;
     private final ApproveGameUseCase approveGameUseCase;
     private final RejectGameUseCase rejectGameUseCase;
+    private final RetrieveGeneratedDataUseCase retrieveGeneratedDataUseCase;
 
-    public GameController(RetrieveGameUseCase retrieveGameUseCase, AddGameUseCase addGameUseCase, ApproveGameUseCase approveGameUseCase, RejectGameUseCase rejectGameUseCase) {
+    public GameController(RetrieveGameUseCase retrieveGameUseCase, AddGameUseCase addGameUseCase, ApproveGameUseCase approveGameUseCase, RejectGameUseCase rejectGameUseCase, RetrieveGeneratedDataUseCase retrieveGeneratedDataUseCase) {
         this.retrieveGameUseCase = retrieveGameUseCase;
         this.addGameUseCase = addGameUseCase;
         this.approveGameUseCase = approveGameUseCase;
         this.rejectGameUseCase = rejectGameUseCase;
+        this.retrieveGeneratedDataUseCase = retrieveGeneratedDataUseCase;
     }
     
     @GetMapping()
@@ -58,7 +59,7 @@ public class GameController {
 
     @GetMapping("/waiting")
     @PreAuthorize("hasRole('admin')")
-    public ResponseEntity<List<GameResponseDto>> getWaitingGames(Authentication authentication) {
+    public ResponseEntity<List<GameResponseDto>> getWaitingGames() {
         List<Game> games = retrieveGameUseCase.getAllNonApprovedGames();
 
         List<GameResponseDto> responses = games.stream()
@@ -70,6 +71,28 @@ public class GameController {
                                 game.description(),
                                 game.rules(),
                                 game.maxPlayers()
+                        )
+                )
+                .toList();
+
+        return ResponseEntity.ok(responses);
+    }
+
+    @GetMapping("/generated")
+    @PreAuthorize("hasRole('admin')")
+    public ResponseEntity<List<GeneratedDataResponse>> getGeneratedData() {
+        List<GeneratedData> data = retrieveGeneratedDataUseCase.retrieve();
+
+        List<GeneratedDataResponse> responses = data.stream()
+                .map(dataPiece -> new GeneratedDataResponse(
+                        dataPiece.getId().id().toString(),
+                        dataPiece.getWins(),
+                        dataPiece.getDraws(),
+                        dataPiece.getLosses(),
+                        dataPiece.getGame(),
+                        dataPiece.getPath(),
+                        dataPiece.getPlayer1(),
+                        dataPiece.getPlayer2()
                         )
                 )
                 .toList();
