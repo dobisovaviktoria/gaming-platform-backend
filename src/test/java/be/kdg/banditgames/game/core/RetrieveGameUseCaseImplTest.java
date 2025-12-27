@@ -70,7 +70,11 @@ class RetrieveGameUseCaseImplTest {
                 new OwnerId(UUID.randomUUID()),
                 "Chess",
                 "https://example.com/chess",
-                null, null, null, 2
+                null,
+                null,
+                null,
+                2,
+                true
         );
 
         when(loadGamePort.findById(gameId)).thenReturn(Optional.of(expectedGame));

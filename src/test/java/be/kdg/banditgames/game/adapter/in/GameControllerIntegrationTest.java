@@ -48,7 +48,8 @@ class GameControllerIntegrationTest {
                 "https://example.com/chess.png",
                 "Classic chess game",
                 "Standard rules",
-                2
+                2,
+                true
         );
         gameRepository.save(game);
     }
