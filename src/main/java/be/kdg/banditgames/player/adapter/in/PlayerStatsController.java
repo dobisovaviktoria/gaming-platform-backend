@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/players")
-@PreAuthorize("hasAnyRole('player', 'admin')")
+@PreAuthorize("hasAnyRole('player', 'developer')")
 public class PlayerStatsController {
 
     private final PlayerStatsUseCase playerStatsUseCase;

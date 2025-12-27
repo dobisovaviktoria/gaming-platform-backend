@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/sessions")
-@PreAuthorize("hasAnyRole('player', 'admin')")
+@PreAuthorize("hasAnyRole('player', 'developer')")
 public class GameSessionController {
 
     private final CreateGameSessionUseCase createSessionUseCase;
