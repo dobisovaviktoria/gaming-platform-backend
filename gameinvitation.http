@@ -1,0 +1,131 @@
+### Get Keycloak Token for Liza
+# @name getLizaToken
+POST http://localhost:8181/realms/bandit-games-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id=banditgames-platform
+&username=liza
+&password=123456
+
+> {%
+    client.global.set("liza_token", response.body.access_token);
+    client.global.set("liza_id", "5509353d-b991-4cff-8e9a-6a8a81b24bed");
+%}
+
+### Get Keycloak Token for Messi
+# @name getMessiToken
+POST http://localhost:8181/realms/bandit-games-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id=banditgames-platform
+&username=messi
+&password=123456
+
+> {%
+    client.global.set("messi_token", response.body.access_token);
+    client.global.set("messi_id", "61adb2d9-200e-420c-8c4d-16c59eb3a74b");
+%}
+
+### Get Keycloak Token for Wajhudin
+# @name getWajhudinToken
+POST http://localhost:8181/realms/bandit-games-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id=banditgames-platform
+&username=wajhudin
+&password=123456
+
+> {%
+    client.global.set("wajhudin_token", response.body.access_token);
+    client.global.set("wajhudin_id", "f35e2a64-3449-4350-922d-0e7ef83cc0dc");
+%}
+
+### Get Keycloak Token for Deren
+# @name getDerenToken
+POST http://localhost:8181/realms/bandit-games-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id=banditgames-platform
+&username=deren
+&password=123456
+
+> {%
+    client.global.set("deren_token", response.body.access_token);
+    client.global.set("deren_id", "3c5702d0-ce6b-4ea9-940f-3e46a9f906e5");
+%}
+
+### Get Games (to get a Game ID)
+# @name getGames
+GET http://localhost:8081/api/games
+Authorization: Bearer {{liza_token}}
+
+> {%
+    // Just grab the first game ID (e.g. Chess or TicTacToe)
+    client.global.set("game_id", response.body[0].id);
+%}
+
+### 1. Liza invites Messi (Friends) - Success
+# @name inviteMessi
+POST http://localhost:8081/api/invitations/{{liza_id}}
+Authorization: Bearer {{liza_token}}
+Content-Type: application/json
+
+{
+  "inviteeId": "{{messi_id}}",
+  "gameId": "{{game_id}}"
+}
+
+> {%
+    client.global.set("invitation_id", response.body.invitationId);
+%}
+
+### 2. Liza invites Deren (Not Friends) - Should Fail (400/500)
+POST http://localhost:8081/api/invitations/{{liza_id}}
+Authorization: Bearer {{liza_token}}
+Content-Type: application/json
+
+{
+  "inviteeId": "{{deren_id}}",
+  "gameId": "{{game_id}}"
+}
+
+### 3. Messi Accepts Invitation
+POST http://localhost:8081/api/invitations/{{invitation_id}}/respond/{{messi_id}}
+Authorization: Bearer {{messi_token}}
+Content-Type: application/json
+
+{
+  "accept": true
+}
+
+### 4. Check Invitation Status (Liza checking if Messi accepted)
+GET http://localhost:8081/api/invitations/{{invitation_id}}/status
+Authorization: Bearer {{liza_token}}
+
+### 5. Liza invites Wajhudin (Friends) - Success
+# @name inviteWajhudin
+POST http://localhost:8081/api/invitations/{{liza_id}}
+Authorization: Bearer {{liza_token}}
+Content-Type: application/json
+
+{
+  "inviteeId": "{{wajhudin_id}}",
+  "gameId": "{{game_id}}"
+}
+
+> {%
+    client.global.set("invitation_id_waj", response.body.invitationId);
+%}
+
+### 6. Wajhudin Rejects Invitation
+POST http://localhost:8081/api/invitations/{{invitation_id_waj}}/respond/{{wajhudin_id}}
+Authorization: Bearer {{wajhudin_token}}
+Content-Type: application/json
+
+{
+  "accept": false
+}

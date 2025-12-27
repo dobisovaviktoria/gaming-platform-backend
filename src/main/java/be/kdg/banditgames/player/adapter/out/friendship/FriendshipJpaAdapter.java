@@ -32,17 +32,7 @@ public class FriendshipJpaAdapter implements LoadFriendshipPort, SaveFriendshipP
 
     @Override
     public Optional<Friendship> findExistingFriendship(PlayerId playerId1, PlayerId playerId2) {
-        List<FriendshipJpaEntity> friendships = friendshipJpaRepository.findByRequesterIdOrRecipientId(
-                playerId1.value(),
-                playerId2.value()
-        );
-
-        return friendships.stream()
-                .filter(f ->
-                        (f.getRequesterId().equals(playerId1.value()) && f.getRecipientId().equals(playerId2.value())) ||
-                                (f.getRequesterId().equals(playerId2.value()) && f.getRecipientId().equals(playerId1.value()))
-                )
-                .findFirst()
+        return friendshipJpaRepository.findFriendshipBetween(playerId1.value(), playerId2.value())
                 .map(friendshipEntityMapper::toDomain);
     }
 
