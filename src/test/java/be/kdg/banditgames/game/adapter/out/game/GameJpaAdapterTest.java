@@ -40,7 +40,8 @@ class GameJpaAdapterTest {
                 "chess.png",
                 "Classic game",
                 "Standard rules",
-                2
+                2,
+                true
         );
 
         Game game1 = Game.create(
@@ -79,7 +80,8 @@ class GameJpaAdapterTest {
                 "poker.png",
                 "Card game",
                 "Texas rules",
-                8
+                8,
+                true
         );
 
         Game game = Game.retrieve(
@@ -90,7 +92,8 @@ class GameJpaAdapterTest {
                 "poker.png",
                 "Card game",
                 "Texas rules",
-                8
+                8,
+                true
         );
 
         when(gameRepository.findById(gameId)).thenReturn(Optional.of(entity));
@@ -164,7 +167,11 @@ class GameJpaAdapterTest {
                 UUID.fromString(game.owner().toString()),
                 "Chess",
                 "https://example.com/chess",
-                null, null, null, 2
+                null,
+                null,
+                null,
+                2,
+                true
         );
 
         when(mapper.toEntity(game)).thenReturn(entity);

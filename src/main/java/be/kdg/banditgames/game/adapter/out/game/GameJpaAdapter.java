@@ -31,6 +31,20 @@ public class GameJpaAdapter implements LoadGamePort, SaveGamePort {
     }
 
     @Override
+    public List<Game> findAllApproved() {
+        return gameRepository.findAllByApprovedIsTrue().stream()
+                .map(mapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Game> findAllNotApproved() {
+        return gameRepository.findAllByApprovedIsFalse().stream()
+                .map(mapper::toDomain)
+                .toList();
+    }
+
+    @Override
     public Optional<Game> findById(UUID gameId) {
         return gameRepository.findById(gameId)
                 .map(mapper::toDomain);
@@ -46,5 +60,11 @@ public class GameJpaAdapter implements LoadGamePort, SaveGamePort {
         GameJpaEntity entity = mapper.toEntity(game);
         GameJpaEntity savedEntity = gameRepository.save(entity);
         return mapper.toDomain(savedEntity);
+    }
+
+    @Override
+    public void delete(Game game) {
+        GameJpaEntity entity = mapper.toEntity(game);
+        gameRepository.delete(entity);
     }
 }

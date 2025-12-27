@@ -19,7 +19,8 @@ public class GameEntityMapper {
             entity.getPicture_url(),
             entity.getDescription(),
             entity.getRules(),
-            entity.getMax_players()
+            entity.getMax_players(),
+            entity.isApproved()
         );
     }
     
@@ -32,6 +33,8 @@ public class GameEntityMapper {
                 game.pictureUrl(),
                 game.description(),
                 game.rules(),
-                game.maxPlayers());
+                game.maxPlayers(),
+                game.approved()
+        );
     }
 }

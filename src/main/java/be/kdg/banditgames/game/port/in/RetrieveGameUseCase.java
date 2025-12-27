@@ -8,5 +8,7 @@ import java.util.UUID;
 
 public interface RetrieveGameUseCase {
     List<Game> getAllGames();
+    List<Game> getAllApprovedGames();
+    List<Game> getAllNonApprovedGames();
     Optional<Game> getGameById(UUID gameId);
 }

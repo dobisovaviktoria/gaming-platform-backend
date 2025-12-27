@@ -8,6 +8,8 @@ import java.util.UUID;
 
 public interface LoadGamePort {
     List<Game> findAll();
+    List<Game> findAllApproved();
+    List<Game> findAllNotApproved();
     Optional<Game> findById(UUID gameId);
     boolean existsById(UUID gameId);
 }

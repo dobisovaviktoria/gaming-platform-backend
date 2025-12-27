@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/players")
-@PreAuthorize("hasAnyRole('player', 'developer')")
+@PreAuthorize("hasAnyRole('player', 'admin')")
 
 public class PlayerController {
 

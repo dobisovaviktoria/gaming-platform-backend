@@ -47,9 +47,10 @@ class GameTest {
         String description = "Card game";
         String rules = "Texas Hold'em rules";
         int maxPlayers = 8;
+        boolean approved = true;
 
         //Act
-        Game game = Game.retrieve(id, owner, name, url, pictureUrl, description, rules, maxPlayers);
+        Game game = Game.retrieve(id, owner, name, url, pictureUrl, description, rules, maxPlayers, approved);
 
         //Assert
         assertEquals(id, game.id());

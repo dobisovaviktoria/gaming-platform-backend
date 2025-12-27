@@ -15,8 +15,9 @@ public class Game {
     private final String description;
     private final String rules;
     private final int maxPlayers;
+    private boolean approved;
     
-    private Game(GameId id, OwnerId owner, String name, String url, String pictureUrl, String description, String rules, int maxPlayers) {
+    private Game(GameId id, OwnerId owner, String name, String url, String pictureUrl, String description, String rules, int maxPlayers,  boolean approved) {
         this.id = Objects.requireNonNull(id, "ID cannot be null");
         this.owner = Objects.requireNonNull(owner, "Game has to have an owner");
         this.name = Objects.requireNonNull(name, "Game needs to have a name");
@@ -25,14 +26,19 @@ public class Game {
         this.description = description;
         this.rules = rules;
         this.maxPlayers = validateMaxPlayers(maxPlayers);
+        this.approved = approved;
     }
 
     public static Game create(OwnerId owner, String name, String url, String pictureUrl, String description, String rules, int maxPlayers){
-        return new Game(GameId.generate(), owner, name, url, pictureUrl, description, rules, maxPlayers);
+        return new Game(GameId.generate(), owner, name, url, pictureUrl, description, rules, maxPlayers, false);
     }
 
-    public static Game retrieve(GameId id, OwnerId owner, String name, String url, String pictureUrl, String description, String rules, int maxPlayers){
-        return new Game(id, owner, name, url, pictureUrl, description, rules, maxPlayers);
+    public static Game retrieve(GameId id, OwnerId owner, String name, String url, String pictureUrl, String description, String rules, int maxPlayers, boolean approved){
+        return new Game(id, owner, name, url, pictureUrl, description, rules, maxPlayers, approved);
+    }
+
+    public void approveGame() {
+        this.approved = true;
     }
 
     private int validateMaxPlayers(int maxPlayers) {
@@ -72,5 +78,9 @@ public class Game {
 
     public int maxPlayers() {
         return maxPlayers;
+    }
+
+    public boolean approved() {
+        return approved;
     }
 }
