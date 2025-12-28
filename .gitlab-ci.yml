@@ -1,10 +1,12 @@
 workflow:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "ci-pipeline"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 stages:
   - build
+  - static-analysis
   - test
   - package
 
@@ -23,6 +25,11 @@ build-job:
   stage: build
   script:
     - ./mvnw clean compile
+
+static-analysis-job:
+  stage: static-analysis
+  script:
+    - ./mvnw verify -DskipTests
 
 test-job:
   stage: test
@@ -52,7 +59,7 @@ package-job:
     - echo "Building Docker image with commit SHA $CI_COMMIT_SHORT_SHA"
     - ./mvnw spring-boot:build-image -Dspring-boot.build-image.imageName=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
     - |
-      if [ "$CI_COMMIT_BRANCH" == "main" ]; then
+      if [ "$CI_COMMIT_BRANCH" == "ci-pipeline" ]; then
         echo "Authenticating to GitLab Container Registry"
         echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
         echo "Tagging and pushing image"

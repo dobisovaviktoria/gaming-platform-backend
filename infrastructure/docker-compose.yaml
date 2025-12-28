@@ -76,14 +76,23 @@ services:
     networks:
       - kdg-kc
 
+  python-backend:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team7/ai_components:latest
+    ports:
+      - "8000:8000"
+    networks:
+      - kdg-backend
+
   backend:
     image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team7/backend:latest
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://app_postgres:5432/postgres
       SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://idp_keycloak:8080/realms/bandit-games-realm
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8181/realms/bandit-games-realm
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://idp_keycloak:8080/realms/bandit-games-realm/protocol/openid-connect/certs
       SPRING_SQL_INIT_DATA_LOCATIONS: classpath:02_games.sql
+    extra_hosts:
+      - "localhost:host-gateway"
     ports:
       - "8081:8080"
     depends_on:
@@ -91,6 +100,18 @@ services:
       - rabbitmq
       - idp_keycloak
       - idp_mysql
+      - python-backend
+    networks:
+      - kdg-backend
+      - kdg-kc
+
+  frontend:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team7/frontend:latest
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+      - idp_keycloak
     networks:
       - kdg-backend
       - kdg-kc
