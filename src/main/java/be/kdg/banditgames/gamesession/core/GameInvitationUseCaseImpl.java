@@ -47,7 +47,8 @@ public class GameInvitationUseCaseImpl implements SendInvitationUseCase, Respond
         GameInvitation invitation = GameInvitation.create(
                 command.inviterId(),
                 command.inviteeId(),
-                command.gameId()
+                command.gameId(),
+                command.url()
         );
 
         return saveGameInvitationPort.save(invitation);

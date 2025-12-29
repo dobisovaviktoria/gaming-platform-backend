@@ -35,12 +35,13 @@ public class GameInvitationController {
 
     @PostMapping("/{inviterId}")
     public ResponseEntity<InvitationResponse> sendInvitation(@PathVariable UUID inviterId, @RequestBody SendInvitationRequest request) {
-        GameInvitation invitation = sendInvitationUseCase.sendInvitation(new SendInvitationCommand(inviterId, request.inviteeId(), request.gameId()));
+        GameInvitation invitation = sendInvitationUseCase.sendInvitation(new SendInvitationCommand(inviterId, request.inviteeId(), request.gameId(), request.url()));
         return ResponseEntity.ok(new InvitationResponse(
                 invitation.id().value(),
                 invitation.inviterId(),
                 invitation.inviteeId(),
                 invitation.gameId(),
+                invitation.url(),
                 invitation.status().name()
         ));
     }
@@ -54,6 +55,7 @@ public class GameInvitationController {
                         inv.inviterId(),
                         inv.inviteeId(),
                         inv.gameId(),
+                        inv.url(),
                         inv.status().name()
                 ))
                 .toList());
