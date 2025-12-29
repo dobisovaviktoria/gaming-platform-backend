@@ -78,9 +78,13 @@ services:
 
   tic-tac-toe-python-backend:
     image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team7/ai_components:latest
+    environment:
+      - RABBITMQ_HOST=rabbitmq
     ports:
       - "5000:5000"
       - "8000:8000"
+    depends_on:
+      - rabbitmq
     networks:
       - kdg-backend
 
