@@ -7,7 +7,9 @@ import be.kdg.banditgames.player.port.out.LoadPlayerStatsPort;
 import be.kdg.banditgames.player.port.out.SavePlayerStatsPort;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Component
 public class PlayerStatsJpaAdapter implements SavePlayerStatsPort, LoadPlayerStatsPort {
@@ -25,6 +27,14 @@ public class PlayerStatsJpaAdapter implements SavePlayerStatsPort, LoadPlayerSta
         return statsRepo.findByPlayerIdAndGameId(playerId, gameId)
                 .map(mapper::toDomain)
                 .orElse(PlayerGameStats.empty(PlayerId.fromString(playerId.toString()), GameId.fromString(gameId)));
+    }
+
+    @Override
+    public List<PlayerGameStats> findAllStats(UUID playerId){
+        return statsRepo.findByPlayerId(playerId)
+                .stream()
+                .map(mapper::toDomain)
+                .collect(Collectors.toList());
     }
 
     @Override
