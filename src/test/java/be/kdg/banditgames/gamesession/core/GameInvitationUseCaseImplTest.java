@@ -79,7 +79,8 @@ class GameInvitationUseCaseImplTest {
         UUID inviterId = UUID.randomUUID();
         UUID inviteeId = UUID.randomUUID();
         UUID gameId = UUID.randomUUID();
-        GameInvitation invitation = GameInvitation.create(inviterId, inviteeId, gameId);
+        String url = "localhost:5172";
+        GameInvitation invitation = GameInvitation.create(inviterId, inviteeId, gameId, url);
 
         RespondToInvitationCommand command = new RespondToInvitationCommand(invitation.id(), inviteeId, true);
 
@@ -102,10 +103,12 @@ class GameInvitationUseCaseImplTest {
         UUID inviterId = UUID.randomUUID();
         UUID inviteeId = UUID.randomUUID();
         UUID gameId = UUID.randomUUID();
-        GameInvitation targetInvitation = GameInvitation.create(inviterId, inviteeId, gameId);
+        String url = "localhost:5172";
+
+        GameInvitation targetInvitation = GameInvitation.create(inviterId, inviteeId, gameId, url);
 
         // Another invitation where the inviter is involved (e.g. they invited someone else)
-        GameInvitation otherInvitation = GameInvitation.create(inviterId, UUID.randomUUID(), gameId);
+        GameInvitation otherInvitation = GameInvitation.create(inviterId, UUID.randomUUID(), gameId, url);
 
         when(loadGameInvitationPort.loadById(targetInvitation.id())).thenReturn(Optional.of(targetInvitation));
         // Return other invitation when looking up pending for inviter
@@ -126,7 +129,9 @@ class GameInvitationUseCaseImplTest {
         UUID inviterId = UUID.randomUUID();
         UUID inviteeId = UUID.randomUUID();
         UUID gameId = UUID.randomUUID();
-        GameInvitation invitation = GameInvitation.create(inviterId, inviteeId, gameId);
+        String url = "localhost:5172";
+
+        GameInvitation invitation = GameInvitation.create(inviterId, inviteeId, gameId, url);
         invitation.accept(); // Manually accept for test
 
         GameSession session = GameSession.create(gameId.toString(), List.of(inviterId, inviteeId));
