@@ -46,7 +46,9 @@ class GameInvitationUseCaseImplTest {
         UUID inviterId = UUID.randomUUID();
         UUID inviteeId = UUID.randomUUID();
         UUID gameId = UUID.randomUUID();
-        SendInvitationCommand command = new SendInvitationCommand(inviterId, inviteeId, gameId);
+        String url = "localhost:5172";
+
+        SendInvitationCommand command = new SendInvitationCommand(inviterId, inviteeId, gameId, url);
 
         when(checkFriendshipPort.areFriends(inviterId, inviteeId)).thenReturn(true);
         when(saveGameInvitationPort.save(any(GameInvitation.class))).thenAnswer(i -> i.getArguments()[0]);
@@ -62,7 +64,10 @@ class GameInvitationUseCaseImplTest {
     void sendInvitation_shouldFail_whenNotFriends() {
         UUID inviterId = UUID.randomUUID();
         UUID inviteeId = UUID.randomUUID();
-        SendInvitationCommand command = new SendInvitationCommand(inviterId, inviteeId, UUID.randomUUID());
+        UUID gameId = UUID.randomUUID();
+        String url = "localhost:5172";
+
+        SendInvitationCommand command = new SendInvitationCommand(inviterId, inviteeId, gameId, url);
 
         when(checkFriendshipPort.areFriends(inviterId, inviteeId)).thenReturn(false);
 

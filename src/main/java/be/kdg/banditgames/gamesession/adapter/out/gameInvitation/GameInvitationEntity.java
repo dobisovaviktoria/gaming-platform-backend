@@ -16,17 +16,19 @@ public class GameInvitationEntity {
     @Column(nullable = false) private UUID inviterId;
     @Column(nullable = false) private UUID inviteeId;
     @Column(nullable = false) private UUID gameId;
+    @Column(nullable = false) private String url;
     @Column(nullable = false) private String status;
     @Column(nullable = false) private LocalDateTime createdAt;
     private LocalDateTime respondedAt;
 
     public GameInvitationEntity() {}
 
-    public GameInvitationEntity(UUID id, UUID inviterId, UUID inviteeId, UUID gameId, String status, LocalDateTime createdAt, LocalDateTime respondedAt) {
+    public GameInvitationEntity(UUID id, UUID inviterId, UUID inviteeId, UUID gameId, String url, String status, LocalDateTime createdAt, LocalDateTime respondedAt) {
         this.id = id;
         this.inviterId = inviterId;
         this.inviteeId = inviteeId;
         this.gameId = gameId;
+        this.url = url;
         this.status = status;
         this.createdAt = createdAt;
         this.respondedAt = respondedAt;
@@ -36,6 +38,7 @@ public class GameInvitationEntity {
     public UUID getInviterId() { return inviterId; }
     public UUID getInviteeId() { return inviteeId; }
     public UUID getGameId() { return gameId; }
+    public String getUrl() { return url; }
     public String getStatus() { return status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getRespondedAt() { return respondedAt; }

@@ -13,6 +13,7 @@ public class GameInvitationEntityMapper {
                 entity.getInviterId(),
                 entity.getInviteeId(),
                 entity.getGameId(),
+                entity.getUrl(),
                 InvitationStatus.valueOf(entity.getStatus()),
                 entity.getCreatedAt(),
                 entity.getRespondedAt()
@@ -25,6 +26,7 @@ public class GameInvitationEntityMapper {
                 domain.inviterId(),
                 domain.inviteeId(),
                 domain.gameId(),
+                domain.url(),
                 domain.status().name(),
                 domain.createdAt(),
                 domain.respondedAt()
