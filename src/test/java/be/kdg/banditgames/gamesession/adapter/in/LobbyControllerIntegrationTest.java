@@ -76,6 +76,7 @@ class LobbyControllerIntegrationTest {
                 .with(jwt().jwt(jwt -> {
                     jwt.claim("sub", testPlayerId);
                     jwt.claim("email", "dev@example.com");
+                    jwt.claim("preferred_username", "testuser");
                 }).authorities(() -> "ROLE_developer"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestJson);
@@ -128,6 +129,7 @@ class LobbyControllerIntegrationTest {
                 .with(jwt().jwt(jwt -> {
                     jwt.claim("sub", playerId.toString());
                     jwt.claim("email", "dev@example.com");
+                    jwt.claim("preferred_username", "testuser");
                 }).authorities(() -> "ROLE_developer"));
 
         //Act
@@ -157,13 +159,6 @@ class LobbyControllerIntegrationTest {
     void shouldReturnWaitingStatusWhenPlayerInLobby() throws Exception {
         //Arrange
         UUID playerId = UUID.fromString(testPlayerId);
-        LobbyTicketEntity ticket = new LobbyTicketEntity(
-                UUID.randomUUID(),
-                testGameId,
-                playerId,
-                LocalDateTime.now()
-        );
-        lobbyRepository.save(ticket);
 
         String requestJson = String.format("""
                 {
@@ -171,16 +166,30 @@ class LobbyControllerIntegrationTest {
                 }
                 """, testGameId);
 
-        final var request = post("/api/lobbies/join")
+        final var firstRequest = post("/api/lobbies/join")
                 .with(jwt().jwt(jwt -> {
                     jwt.claim("sub", playerId.toString());
                     jwt.claim("email", "dev@example.com");
+                    jwt.claim("preferred_username", "testuser");
                 }).authorities(() -> "ROLE_developer"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestJson);
 
-        //Act
-        final var response = mockMvc.perform(request);
+        mockMvc.perform(firstRequest)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("WAITING"));
+
+        // Act
+        final var secondRequest = post("/api/lobbies/join")
+                .with(jwt().jwt(jwt -> {
+                    jwt.claim("sub", playerId.toString());
+                    jwt.claim("email", "dev@example.com");
+                    jwt.claim("preferred_username", "testuser");
+                }).authorities(() -> "ROLE_developer"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestJson);
+
+        final var response = mockMvc.perform(secondRequest);
 
         //Assert
         response.andDo(print())
