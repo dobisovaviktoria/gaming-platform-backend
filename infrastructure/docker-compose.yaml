@@ -58,6 +58,22 @@ services:
     networks:
       - kdg-kc
 
+  tictactoe_postgres:
+    image: postgres:17.6-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: 'user'
+      POSTGRES_PASSWORD: 'password'
+      POSTGRES_DB: 'tictactoe'
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - '5444:5432'
+    networks:
+      - kdg-backend
+    volumes:
+      - ./tictactoe-postgresql/data:/var/lib/postgresql
+      - ./init-scripts/sql:/docker-entrypoint-initdb.d
+
   idp_keycloak:
     image: quay.io/keycloak/keycloak:26.3
     environment:
@@ -80,11 +96,13 @@ services:
     image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team7/ai_components:latest
     environment:
       - RABBITMQ_HOST=rabbitmq
+      - DB_CONNECTION=postgresql://user:password@tictactoe_postgres:5432/tictactoe
     ports:
       - "5000:5000"
       - "8000:8000"
     depends_on:
       - rabbitmq
+      - tictactoe_postgres
     networks:
       - kdg-backend
 
