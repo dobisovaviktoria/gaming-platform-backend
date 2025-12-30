@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -38,5 +40,28 @@ public class PlayerStatsController {
                 stats.currentWinStreak(),
                 stats.perfectGames()
         ));
+    }
+
+    @GetMapping("/{playerId}/stats")
+    public ResponseEntity<List<PlayerStatsResponse>> getAllPlayerStats(
+            @PathVariable UUID playerId) {
+
+        List<PlayerGameStats> allStats = playerStatsUseCase.getAllStats(playerId);
+
+        List<PlayerStatsResponse> response = allStats.stream()
+                .map(stats -> new PlayerStatsResponse(
+                        playerId,
+                        stats.gameId().toString(),
+                        stats.wins(),
+                        stats.losses(),
+                        stats.gamesPlayed(),
+                        stats.totalScore(),
+                        stats.totalKills(),
+                        stats.currentWinStreak(),
+                        stats.perfectGames()
+                ))
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
 }

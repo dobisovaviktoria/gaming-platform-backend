@@ -12,6 +12,7 @@ import be.kdg.banditgames.player.port.out.SavePlayerStatsPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -78,5 +79,10 @@ public class PlayerStatsUseCaseImpl implements PlayerStatsUseCase {
     @Override
     public PlayerGameStats getStats(UUID playerId, String gameId) {
         return loadStatsPort.findStats(playerId, gameId);
+    }
+
+    @Override
+    public List<PlayerGameStats> getAllStats(UUID playerID){
+        return loadStatsPort.findAllStats(playerID);
     }
 }
