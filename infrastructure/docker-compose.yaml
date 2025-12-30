@@ -15,7 +15,6 @@ services:
       - kdg-backend
     volumes:
       - ./postgresql/data:/var/lib/postgresql
-      - ./init-scripts/sql:/docker-entrypoint-initdb.d
 
   rabbitmq:
     image: rabbitmq:3-management
@@ -72,7 +71,7 @@ services:
       - kdg-backend
     volumes:
       - ./tictactoe-postgresql/data:/var/lib/postgresql
-      - ./init-scripts/sql:/docker-entrypoint-initdb.d
+      - ./init-scripts/tictactoe-postgres:/docker-entrypoint-initdb.d
 
   idp_keycloak:
     image: quay.io/keycloak/keycloak:26.3
@@ -100,6 +99,7 @@ services:
     ports:
       - "5000:5000"
       - "8000:8000"
+      - "6006:6006"
     depends_on:
       - rabbitmq
       - tictactoe_postgres
