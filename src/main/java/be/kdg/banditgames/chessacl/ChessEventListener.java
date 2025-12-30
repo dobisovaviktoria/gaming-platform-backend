@@ -27,20 +27,26 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
+import be.kdg.banditgames.game.port.in.ApproveGameUseCase;
+
+// ...
+
 @Service
 public class ChessEventListener {
     private static final Logger log = LoggerFactory.getLogger(ChessEventListener.class);
     private final RetrieveGameUseCase retrieveGameUseCase;
     private final AddGameUseCase addGameUseCase;
+    private final ApproveGameUseCase approveGameUseCase;
     private final SaveAchievementPort saveAchievementPort;
     private final LoadAchievementPort loadAchievementPort;
     private final LoadPlayerStatsPort loadPlayerStatsPort;
     private final SavePlayerStatsPort savePlayerStatsPort;
     private final PlayerAchievementUseCase playerAchievementUseCase;
 
-    public ChessEventListener(RetrieveGameUseCase retrieveGameUseCase, AddGameUseCase addGameUseCase, SaveAchievementPort saveAchievementPort, LoadAchievementPort loadAchievementPort, LoadPlayerStatsPort loadPlayerStatsPort, SavePlayerStatsPort savePlayerStatsPort, PlayerAchievementUseCase playerAchievementUseCase) {
+    public ChessEventListener(RetrieveGameUseCase retrieveGameUseCase, AddGameUseCase addGameUseCase, ApproveGameUseCase approveGameUseCase, SaveAchievementPort saveAchievementPort, LoadAchievementPort loadAchievementPort, LoadPlayerStatsPort loadPlayerStatsPort, SavePlayerStatsPort savePlayerStatsPort, PlayerAchievementUseCase playerAchievementUseCase) {
         this.retrieveGameUseCase = retrieveGameUseCase;
         this.addGameUseCase = addGameUseCase;
+        this.approveGameUseCase = approveGameUseCase;
         this.saveAchievementPort = saveAchievementPort;
         this.loadAchievementPort = loadAchievementPort;
         this.loadPlayerStatsPort = loadPlayerStatsPort;
@@ -77,6 +83,9 @@ public class ChessEventListener {
 
         Game createdGame = addGameUseCase.addGame(command);
         log.info("Successfully created Game 'Chess' with id: {}", createdGame.id().toString());
+        
+        approveGameUseCase.approveGame(createdGame.id().id());
+        log.info("Auto-approved Game 'Chess'");
 
         log.info("Registering {} achievements for Chess...", message.getAvailableAchievements().size());
         for (GameRegisteredMessage.AvailableAchievement achievementDto : message.getAvailableAchievements()) {

@@ -76,24 +76,24 @@ services:
     networks:
       - kdg-kc
 
-  backend:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team7/backend:latest
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://app_postgres:5432/postgres
-      SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://idp_keycloak:8080/realms/bandit-games-realm
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://idp_keycloak:8080/realms/bandit-games-realm/protocol/openid-connect/certs
-      SPRING_SQL_INIT_DATA_LOCATIONS: classpath:02_games.sql
-    ports:
-      - "8081:8080"
-    depends_on:
-      - app_postgres
-      - rabbitmq
-      - idp_keycloak
-      - idp_mysql
-    networks:
-      - kdg-backend
-      - kdg-kc
+#  backend:
+#    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team7/backend:latest
+#    environment:
+#      SPRING_DATASOURCE_URL: jdbc:postgresql://app_postgres:5432/postgres
+#      SPRING_RABBITMQ_HOST: rabbitmq
+#      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://idp_keycloak:8080/realms/bandit-games-realm
+#      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://idp_keycloak:8080/realms/bandit-games-realm/protocol/openid-connect/certs
+#      SPRING_SQL_INIT_DATA_LOCATIONS: classpath:02_games.sql
+#    ports:
+#      - "8081:8080"
+#    depends_on:
+#      - app_postgres
+#      - rabbitmq
+#      - idp_keycloak
+#      - idp_mysql
+#    networks:
+#      - kdg-backend
+#      - kdg-kc
 
   app_chessgame_front:
     image: registry.gitlab.com/kdg-ti/integration-5/chessgame/front:latest

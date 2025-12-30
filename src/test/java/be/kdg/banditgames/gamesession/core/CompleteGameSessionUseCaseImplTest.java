@@ -125,4 +125,27 @@ class CompleteGameSessionUseCaseImplTest {
         inOrder.verify(saveGameSessionPort).save(any(GameSession.class));
         inOrder.verify(publishGameSessionEventPort).publishSessionCompleted(any(GameSessionCompletedEvent.class));
     }
+
+    @Test
+    void shouldCompleteSessionAsDraw() {
+        //Arrange
+        UUID sessionId = UUID.randomUUID();
+        String gameId = UUID.randomUUID().toString();
+        List<UUID> playerIds = List.of(UUID.randomUUID(), UUID.randomUUID());
+
+        GameSession session = GameSession.create(gameId, playerIds);
+        when(loadGameSessionPort.getById(any(GameSessionId.class))).thenReturn(Optional.of(session));
+        when(saveGameSessionPort.save(any(GameSession.class))).thenReturn(session);
+
+        CompleteGameSessionCommand command = new CompleteGameSessionCommand(sessionId, null);
+
+        //Act
+        sut.completeSession(command);
+
+        //Assert
+        verify(saveGameSessionPort, times(1)).save(any(GameSession.class));
+        ArgumentCaptor<GameSessionCompletedEvent> eventCaptor = ArgumentCaptor.forClass(GameSessionCompletedEvent.class);
+        verify(publishGameSessionEventPort).publishSessionCompleted(eventCaptor.capture());
+        assertNull(eventCaptor.getValue().winnerId());
+    }
 }
