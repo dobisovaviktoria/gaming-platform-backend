@@ -23,7 +23,7 @@ public class PlayerEntityMapper {
                 new Email(entity.getEmail().trim()),
                 entity.getCreatedAt(),
                 entity.getFavoriteGameIds().stream()
-                        .map(GameId::new) // Convert UUID -> GameId
+                        .map(GameId::new)
                         .collect(Collectors.toList())
         );
     }

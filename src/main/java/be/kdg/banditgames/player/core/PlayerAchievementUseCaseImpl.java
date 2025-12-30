@@ -41,13 +41,13 @@ public class PlayerAchievementUseCaseImpl implements PlayerAchievementUseCase {
 
     @Override
     public void unlockAchievement(UnlockAchievementCommand command) {
-        // ensure achievement exists
+
         achievementPort.findById(command.achievementId())
                 .orElseThrow(() -> new IllegalArgumentException("Achievement not found"));
 
         var pid = new PlayerId(command.playerId());
 
-        // load progress or create new
+
         var progress = loadPort
                 .findByPlayerIdAndAchievementId(pid, command.achievementId().toString())
                 .orElse(PlayerAchievementProgress.newProgress(pid, command.achievementId().toString()));

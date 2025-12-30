@@ -143,9 +143,27 @@ class GameSessionTest {
         UUID nonParticipant = UUID.randomUUID();
 
         //Act & Assert
-        assertThrows(IllegalArgumentException.class, () ->
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
                 session.complete(nonParticipant)
         );
+        assertTrue(exception.getMessage().contains("Valid players:"));
+    }
+
+    @Test
+    void shouldCompleteSessionWithDraw() {
+        //Arrange
+        String gameId = UUID.randomUUID().toString();
+        List<UUID> playerIds = List.of(UUID.randomUUID(), UUID.randomUUID());
+        GameSession session = GameSession.create(gameId, playerIds);
+
+        //Act
+        GameSessionCompletedEvent event = session.complete(null);
+
+        //Assert
+        assertEquals(GameSessionStatus.COMPLETED, session.status());
+        assertNotNull(session.endedAt());
+        assertNull(event.winnerId());
+        assertTrue(event.winnerStats().isEmpty());
     }
 
     @Test
