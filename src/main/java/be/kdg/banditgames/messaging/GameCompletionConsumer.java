@@ -52,7 +52,7 @@ public class GameCompletionConsumer {
             log.info("Successfully processed game completion (Stats recorded)");
         } catch (Exception e) {
             log.error("Error processing game completion", e);
-            throw e; // RabbitMQ will retry
+            throw e;
         }
     }
 }

@@ -59,10 +59,10 @@ public class FriendshipJpaAdapter implements LoadFriendshipPort, SaveFriendshipP
 
     @Override
     public List<Friendship> findPendingFriendRequestsForPlayer(PlayerId playerId) {
-        // 1. Get all friendships where this player is the recipient
+        // Get all friendships where this player is the recipient
         List<FriendshipJpaEntity> asRecipient = friendshipJpaRepository.findByRecipientId(playerId.value());
 
-        // 2. Filter to only PENDING ones using Java Streams
+        // Filter to only PENDING ones using Java Streams
         return asRecipient.stream()
                 .filter(f -> f.getStatus() == FriendshipStatus.PENDING)
                 .map(friendshipEntityMapper::toDomain)

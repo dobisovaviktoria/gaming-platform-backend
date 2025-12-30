@@ -29,7 +29,7 @@ import java.util.Optional;
 
 import be.kdg.banditgames.game.port.in.ApproveGameUseCase;
 
-// ...
+
 
 @Service
 public class ChessEventListener {

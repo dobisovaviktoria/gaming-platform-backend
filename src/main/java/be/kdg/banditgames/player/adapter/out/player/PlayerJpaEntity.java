@@ -15,7 +15,7 @@ public class PlayerJpaEntity {
     private UUID id;
 
     @Column(unique = true, nullable = false)
-    private String authId; // Keycloak ID
+    private String authId; // this is Keycloak ID
 
     @Column(nullable = false)
     private String username;
