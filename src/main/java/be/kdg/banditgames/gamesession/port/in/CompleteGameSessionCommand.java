@@ -12,8 +12,5 @@ public record CompleteGameSessionCommand(
         if (sessionId == null) {
             throw new NoIdException("sessionId cannot be null");
         }
-        if (winnerId == null) {
-            throw new NoIdException("winnerId cannot be null");
-        }
     }
 }

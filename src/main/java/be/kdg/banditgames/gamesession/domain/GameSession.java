@@ -66,18 +66,21 @@ public class GameSession {
         if (status != GameSessionStatus.IN_PROGRESS) {
             throw new IllegalStateException("Session already completed");
         }
-        if (!playerIds.contains(winnerId)) {
-            throw new IllegalArgumentException("Winner not in this session");
+
+        if (winnerId != null && !playerIds.contains(winnerId)) {
+            throw new IllegalArgumentException("Winner " + winnerId + " not in this session. Valid players: " + playerIds);
         }
 
         this.status = GameSessionStatus.COMPLETED;
         this.endedAt = LocalDateTime.now();
 
+        Map<String, Object> stats = (winnerId != null) ? extractWinnerStats(winnerId) : Collections.emptyMap();
+
         return new GameSessionCompletedEvent(
                 id.value(),
                 gameId,
                 winnerId,
-                extractWinnerStats(winnerId),
+                stats,
                 endedAt
         );
     }

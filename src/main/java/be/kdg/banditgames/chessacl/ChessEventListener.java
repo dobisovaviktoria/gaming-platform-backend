@@ -27,20 +27,26 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
+import be.kdg.banditgames.game.port.in.ApproveGameUseCase;
+
+
+
 @Service
 public class ChessEventListener {
     private static final Logger log = LoggerFactory.getLogger(ChessEventListener.class);
     private final RetrieveGameUseCase retrieveGameUseCase;
     private final AddGameUseCase addGameUseCase;
+    private final ApproveGameUseCase approveGameUseCase;
     private final SaveAchievementPort saveAchievementPort;
     private final LoadAchievementPort loadAchievementPort;
     private final LoadPlayerStatsPort loadPlayerStatsPort;
     private final SavePlayerStatsPort savePlayerStatsPort;
     private final PlayerAchievementUseCase playerAchievementUseCase;
 
-    public ChessEventListener(RetrieveGameUseCase retrieveGameUseCase, AddGameUseCase addGameUseCase, SaveAchievementPort saveAchievementPort, LoadAchievementPort loadAchievementPort, LoadPlayerStatsPort loadPlayerStatsPort, SavePlayerStatsPort savePlayerStatsPort, PlayerAchievementUseCase playerAchievementUseCase) {
+    public ChessEventListener(RetrieveGameUseCase retrieveGameUseCase, AddGameUseCase addGameUseCase, ApproveGameUseCase approveGameUseCase, SaveAchievementPort saveAchievementPort, LoadAchievementPort loadAchievementPort, LoadPlayerStatsPort loadPlayerStatsPort, SavePlayerStatsPort savePlayerStatsPort, PlayerAchievementUseCase playerAchievementUseCase) {
         this.retrieveGameUseCase = retrieveGameUseCase;
         this.addGameUseCase = addGameUseCase;
+        this.approveGameUseCase = approveGameUseCase;
         this.saveAchievementPort = saveAchievementPort;
         this.loadAchievementPort = loadAchievementPort;
         this.loadPlayerStatsPort = loadPlayerStatsPort;
@@ -52,6 +58,10 @@ public class ChessEventListener {
     @RabbitListener(queues = ChessRabbitMQConfig.CHESS_EVENTS_QUEUE, id = "gameRegisteredListener")
     public void handleGameRegistered(GameRegisteredMessage message) {
         log.info("Received GAME_REGISTERED event for registrationId: {}", message.getRegistrationId());
+
+        if (message.getRegistrationId() == null) {
+            log.warn("Received GAME_REGISTERED event with null registrationId. This might indicate a mapping issue.");
+        }
 
         boolean chessGameExists = retrieveGameUseCase.getAllGames().stream()
                 .anyMatch(game -> "Chess".equalsIgnoreCase(game.name()));
@@ -77,6 +87,9 @@ public class ChessEventListener {
 
         Game createdGame = addGameUseCase.addGame(command);
         log.info("Successfully created Game 'Chess' with id: {}", createdGame.id().toString());
+        
+        approveGameUseCase.approveGame(createdGame.id().id());
+        log.info("Auto-approved Game 'Chess'");
 
         log.info("Registering {} achievements for Chess...", message.getAvailableAchievements().size());
         for (GameRegisteredMessage.AvailableAchievement achievementDto : message.getAvailableAchievements()) {
@@ -102,6 +115,12 @@ public class ChessEventListener {
     @RabbitListener(queues = ChessRabbitMQConfig.CHESS_EVENTS_QUEUE, id = "gameEndedListener")
     public void handleGameEnded(GameEndedMessage event) {
         log.info("Received GAME_ENDED event for externalGameId: {}", event.getGameId());
+
+        if (event.getWhitePlayerId() == null || event.getBlackPlayerId() == null) {
+            log.error("Cannot process game.ended event: Missing player IDs. White: {}, Black: {}", 
+                    event.getWhitePlayerId(), event.getBlackPlayerId());
+            return;
+        }
 
         Optional<Game> chessGameOptional = retrieveGameUseCase.getAllGames().stream()
                 .filter(game -> "Chess".equalsIgnoreCase(game.name()))
@@ -154,6 +173,11 @@ public class ChessEventListener {
     @RabbitListener(queues = ChessRabbitMQConfig.CHESS_EVENTS_QUEUE, id = "achievementAcquiredListener")
     public void handleAchievementAcquired(AchievementAcquiredMessage event) {
         log.info("Received ACHIEVEMENT_ACQUIRED event for player {}", event.getPlayerId());
+
+        if (event.getPlayerId() == null) {
+            log.error("Cannot process achievement event: playerId is null.");
+            return;
+        }
 
         Optional<Game> chessGameOptional = retrieveGameUseCase.getAllGames().stream()
                 .filter(game -> "Chess".equalsIgnoreCase(game.name()))
