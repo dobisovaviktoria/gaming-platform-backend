@@ -1,6 +1,7 @@
 package be.kdg.banditgames.chessacl.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,7 +15,12 @@ import java.util.UUID;
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class AchievementAcquiredMessage {
+    @JsonProperty("gameId")
     private UUID gameId;
+    
+    @JsonProperty("playerId")
     private UUID playerId;
+    
+    @JsonProperty("achievementType")
     private String achievementType;
 }

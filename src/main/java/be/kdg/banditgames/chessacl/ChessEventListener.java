@@ -59,6 +59,10 @@ public class ChessEventListener {
     public void handleGameRegistered(GameRegisteredMessage message) {
         log.info("Received GAME_REGISTERED event for registrationId: {}", message.getRegistrationId());
 
+        if (message.getRegistrationId() == null) {
+            log.warn("Received GAME_REGISTERED event with null registrationId. This might indicate a mapping issue.");
+        }
+
         boolean chessGameExists = retrieveGameUseCase.getAllGames().stream()
                 .anyMatch(game -> "Chess".equalsIgnoreCase(game.name()));
 
@@ -112,6 +116,12 @@ public class ChessEventListener {
     public void handleGameEnded(GameEndedMessage event) {
         log.info("Received GAME_ENDED event for externalGameId: {}", event.getGameId());
 
+        if (event.getWhitePlayerId() == null || event.getBlackPlayerId() == null) {
+            log.error("Cannot process game.ended event: Missing player IDs. White: {}, Black: {}", 
+                    event.getWhitePlayerId(), event.getBlackPlayerId());
+            return;
+        }
+
         Optional<Game> chessGameOptional = retrieveGameUseCase.getAllGames().stream()
                 .filter(game -> "Chess".equalsIgnoreCase(game.name()))
                 .findFirst();
@@ -163,6 +173,11 @@ public class ChessEventListener {
     @RabbitListener(queues = ChessRabbitMQConfig.CHESS_EVENTS_QUEUE, id = "achievementAcquiredListener")
     public void handleAchievementAcquired(AchievementAcquiredMessage event) {
         log.info("Received ACHIEVEMENT_ACQUIRED event for player {}", event.getPlayerId());
+
+        if (event.getPlayerId() == null) {
+            log.error("Cannot process achievement event: playerId is null.");
+            return;
+        }
 
         Optional<Game> chessGameOptional = retrieveGameUseCase.getAllGames().stream()
                 .filter(game -> "Chess".equalsIgnoreCase(game.name()))
