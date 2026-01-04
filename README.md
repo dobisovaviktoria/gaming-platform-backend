@@ -177,4 +177,28 @@ To stop and remove all data (databases, volumes):
 ```bash
 docker-compose down -v
 ```
+
+---
+
+# External Chess Game Setup
+
+## 1. Prerequisites
+Ensure the following Docker services are running:
+- `chess_postgres`
+- `app_chessgame_back`
+- `app_chessgame_front`
+
+## 2. Register Game to Platform
+1. Navigate to: **http://localhost:3333**
+2. Click the **Register to Gaming Platform** button.
+
+> **Note:** If you receive an alert error during registration, restart the services mentioned in the prerequisites.
+
+## 3. Playing the Game
+1. Click on **Settings** in the chess game interface.
+2. Enter valid **Player IDs** for Player 1 and Player 2 (retrieve these from the database).
+3. Click **Save Players**.
+4. Play the game.
+5. Upon completion, check your **Achievements** and **Stats** on the main platform.
+
 ---
