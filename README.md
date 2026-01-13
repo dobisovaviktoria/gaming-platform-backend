@@ -1,6 +1,6 @@
-# Team 7 Bandit Games Project
+# Bandit Games Project
 
-## Team Members: 
+## Authors 
 - Belmans Lucas
 - Dobišová Viktória
 - Ibrahim Wajhudin
